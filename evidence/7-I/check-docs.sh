@@ -6,21 +6,22 @@ cd "$(dirname "$0")/../.."
 
 lab=codelab/log-in-to-a-qnx-device-with-a-security-key/log-in-to-a-qnx-device-with-a-security-key.md
 fail() { echo "FAIL 7 I: $*" >&2; exit 1; }
+read_doc() { sed 's/\r$//' "$1"; }
 
 expected=$(printf '%s\n' 'Technological Implementation' 'Design' 'Potential Impact' 'Innovation & AI Creativity')
 criteria=$(awk '
     /^# Judging criteria at a glance$/ { in_block = 1; next }
     /^## / { in_block = 0 }
     in_block && /^\*\*/ { text = $0; sub(/^\*\*/, "", text); sub(/\.\*\*.*/, "", text); print text }
-' README.md)
+' < <(read_doc README.md))
 [[ $criteria == "$expected" ]] || fail 'README criteria names or order'
-[[ $(sed -n '1p' README.md) == '# Judging criteria at a glance' ]] || fail 'README must open with the criteria'
+[[ $(read_doc README.md | sed -n '1p') == '# Judging criteria at a glance' ]] || fail 'README must open with the criteria'
 for section in 'In short' 'Try it' 'Check it' 'Limits'; do
-    grep -Fxq "## $section" README.md || fail "missing README section $section"
+    read_doc README.md | grep -Fxq "## $section" || fail "missing README section $section"
 done
 while IFS= read -r paragraph; do
     [[ $paragraph == *']('* ]] || fail "criterion has no proof link: $paragraph"
-done < <(sed -n '/^# Judging criteria at a glance$/,/^## In short$/p' README.md | grep '^\*\*')
+done < <(read_doc README.md | sed -n '/^# Judging criteria at a glance$/,/^## In short$/p' | grep '^\*\*')
 for doc in README.md BUILD.md DESIGN.md "$lab"; do
     test -e "$doc" || fail "missing $doc"
     while IFS= read -r target; do
@@ -37,6 +38,6 @@ awk '
     }
     step && /^Duration: [0-9]+:[0-5][0-9](:[0-5][0-9])?$/ { duration = 1 }
     END { if (!step || !duration) exit 1 }
-' "$lab" || fail 'every codelab step needs a Duration line'
+' < <(read_doc "$lab") || fail 'every codelab step needs a Duration line'
 test -e evidence/7-I/judge-path.sh || fail 'missing judge path script'
 echo 'PASS 7 I: criteria, proof links, judge path and codelab durations'

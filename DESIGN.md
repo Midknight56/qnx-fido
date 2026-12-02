@@ -1,4 +1,4 @@
-﻿# Keygate design 0.1.0
+# Keygate design 0.1.0
 
 Keygate verifies a technician's security key on the machine. A trusted launcher can use the result as the signal to grant service access.
 
@@ -6,7 +6,7 @@ Keygate verifies a technician's security key on the machine. A trusted launcher 
 
 ```text
 Software key or raw host device
-  -> hidlinkd
+  <-> hidlinkd
   <-> local socket and the second guest serial port
   <-> devh-link.so
   <-> io-hid

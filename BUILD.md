@@ -1,4 +1,4 @@
-﻿# Build Keygate 0.1.0
+# Build Keygate 0.1.0
 
 Run the commands in Bash on Ubuntu 24.04. The guest uses the QNX 8.0 Quick Start image 0.5.0 for x86_64. Use QNX SDP 8.0 and the `qcc` toolchain with target `gcc_ntox86_64`. Install the kit at `~/qnx800` and use the stock QEMU 8.2.2 package.
 
@@ -29,7 +29,7 @@ The script stops the first key and waits for its removal. It starts another soft
 For a test lab that already has the named machine runner, set `QVM_MACHINE` to a free name before the same command. This uses the stock QEMU binary, a fresh disk overlay and a second serial port. The lab runner picks the ports.
 
 ```bash
-QVM_MACHINE=l3-sol-c-7 bash evidence/7-I/judge-path.sh
+QVM_MACHINE=keygate-judge bash evidence/7-I/judge-path.sh
 ```
 
 The [saved run](evidence/7-I/judge-path.txt) shows the commands and results.

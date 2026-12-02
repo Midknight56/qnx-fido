@@ -1,4 +1,4 @@
-﻿summary: Register a FIDO security key in the QNX HID server and pass reports in both directions.
+summary: Register a FIDO security key in the QNX HID server and pass reports in both directions.
 id: log-in-to-a-qnx-device-with-a-security-key
 categories: qnx
 status: Published
@@ -62,9 +62,7 @@ Duration: 5:00
 Use the [judge script](../../evidence/7-I/judge-path.sh) to build from a clean copy of the current commit. The script compiles the module with `qcc` and mounts it into the guest HID server. The driver waits for the registered key and the verifier sends its requests through the driver.
 
 ```bash
-QVM_MACHINE=l3-sol-c-7 bash evidence/7-I/judge-path.sh
+bash evidence/7-I/judge-path.sh
 ```
-
-The command above uses a lab with the named machine runner. Use the stock launcher command in the [build guide](../../BUILD.md) if your lab lacks that runner.
 
 Look for the first key to enrol and produce `VERIFIED`. The script then enrols a second key in its own store and proves that it cannot unlock the first store. Both flows exchange input and output reports. The [saved run](../../evidence/7-I/judge-path.txt) gives the expected results.

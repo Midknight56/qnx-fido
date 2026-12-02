@@ -1,4 +1,4 @@
-﻿# Judging criteria at a glance
+# Judging criteria at a glance
 
 **Technological Implementation.** Keygate uses the QNX HID driver kit to register a FIDO security key and expose it at `/dev/fido/0`. The driver assembles key messages across multiple reports. See the [registration module](src/devh-link/link_module.c), [device driver](src/fido-hid/qnx/fido_hid.c) and [packet code](src/fido-hid/core/ctaphid.c).
 
