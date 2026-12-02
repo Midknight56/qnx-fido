@@ -1,0 +1,5 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+PASS idle check: first client attached
+PASS idle check: device stayed registered and a second client attached after 30 idle seconds
