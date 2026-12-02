@@ -1,0 +1,11 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+Software key is attached
+PASS T6: locked clock refused and locked type could not select unlocked
+PASS T6: seven bad verifier handoffs refused
+PASS T6: live tool and child, clock allowed with verified key
+PASS T6: expiry removed tool and child, next clock request refused
+PASS T6: fresh locked clock refused and audit log is private
+PASS T6: 14 audit rows and page match the attempts and enrolled key digest
+PASS T6: timed service access and audit

@@ -1,0 +1,26 @@
+# Copyright 2026 Adrian Ferguson
+# SPDX-License-Identifier: Apache-2.0
+type svc_locked;
+type svc_unlocked;
+type svc_launcher;
+type svc_verifier;
+type default;
+
+# The test image starts its key device driver as the default type.
+allow_attach default /dev/fido/0;
+
+allow svc_locked self:ability { nonroot prot_exec };
+
+allow svc_launcher self:ability {
+    spawn
+    settypeid:svc_locked,svc_unlocked,svc_verifier
+    spawn_setuid:65534
+    spawn_setgid:65534
+    signal:9
+    wait
+};
+
+allow svc_verifier self:ability { prot_exec };
+
+allow svc_unlocked self:ability { nonroot clockset spawn settypeid:svc_locked };
+default_spawn_type svc_unlocked svc_locked;

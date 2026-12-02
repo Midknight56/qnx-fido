@@ -52,7 +52,7 @@ await_line() {
     done
 }
 
-secpolpush "$policy"
+expect 2 'Launcher type required' "$launcher" locked
 expect 1 'CLOCK refused locked' launch locked
 expect 1 'svc_locked to svc_unlocked: secpol_transition_type refused (EPERM), still svc_locked' \
     on -S "$policy" -T svc_locked "$guest/transition" "$policy"
@@ -66,8 +66,9 @@ for mode in empty extra uppercase truncated unterminated nul failed; do
 done
 echo 'PASS T6: seven bad verifier handoffs refused'
 
-cp "$guest/keygate" "$install/bin/keygate"
-chmod 0700 "$install/bin/keygate"
+cp "$guest/keygate" "$install/bin/keygate.next"
+chmod 0700 "$install/bin/keygate.next"
+mv -f "$install/bin/keygate.next" "$install/bin/keygate"
 "$install/bin/keygate" enroll
 
 mkfifo -m 0600 "$guest/commands"

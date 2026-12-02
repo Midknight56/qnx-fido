@@ -44,7 +44,7 @@ cleanup() {
         qvm sudo "$machine" "rm -f $store/credential $store/credential.lock $store/credential.next && rmdir $store" || rc=1
     fi
     if ((installed)); then
-        qvm sudo "$machine" "rm -f $install/bin/keygate $install/bin/session-launcher \
+        qvm sudo "$machine" "rm -f $install/bin/keygate $install/bin/keygate.next $install/bin/session-launcher \
             $install/bin/service-clock $install/etc/service.policy.bin $install/var/audit.tsv && \
             rmdir $install/bin $install/etc $install/var $install" || rc=1
     fi
@@ -78,6 +78,8 @@ gcc -std=gnu11 -Wall -Wextra -Werror -Iinclude host/hidlinkd/main.c -o "$scratch
 
 qvm sudo "$machine" "test ! -e $install && test ! -e $store && test ! -e /dev/fido/0" ||
     fail 'use a test guest with empty service and credential paths'
+[[ $(qvm sudo "$machine" secpol -Q) == 'policy id:0' ]] ||
+    fail 'use a test guest before loading a service policy'
 qvm sudo "$machine" "mkdir -m 0755 $guest && chown qnxuser $guest"
 staged=1
 qvm put "$machine" "$scratch/$module" "$scratch/$driver" "$scratch/presence" \
@@ -95,7 +97,10 @@ qvm sudo "$machine" mkdir -m 0700 "$store"
 created_store=1
 qvm sudo "$machine" "on -d $guest/$driver </dev/null >$guest/driver.log 2>&1"
 started=1
-qvm sudo "$machine" on -W 8 -w /dev/fido/0 || fail 'test driver did not register'
+if ! qvm sudo "$machine" on -W 8 -w /dev/fido/0; then
+    qvm sudo "$machine" cat "$guest/driver.log"
+    fail 'test driver did not register'
+fi
 qvm sudo "$machine" mount -T io-hid "$guest/$module"
 mounted=1
 printf '%s\n' normal > "$scratch/mode"
@@ -104,7 +109,10 @@ printf '%s\n' normal > "$scratch/mode"
 bridge=$!
 qvm sudo "$machine" "$guest/presence" present || fail 'test key did not attach'
 
+qvm sudo "$machine" secpolpush "$install/etc/service.policy.bin"
 qvm sudo "$machine" sh "$guest/t6_guest.sh"
+qvm ssh "$machine" "test ! -r $install/var/audit.tsv && test ! -x $install/bin/session-launcher" ||
+    fail 'regular user can access private service files'
 qvm sudo "$machine" cat "$install/var/audit.tsv" > "$scratch/audit.tsv"
 qvm sudo "$machine" od -An -v -tu1 -j8 -N2 "$store/credential" > "$scratch/id-size"
 qvm sudo "$machine" od -An -v -tu1 -j74 "$store/credential" > "$scratch/id-bytes"

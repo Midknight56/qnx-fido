@@ -19,12 +19,11 @@ int main(int argc, char **argv)
     fputs("VERIFIED ", stdout);
     int size = strcmp(mode, "truncated\n") == 0 ? 63 : 64;
     int digit = strcmp(mode, "uppercase\n") == 0 ? 'A' : 'a';
+    int has_nul = strcmp(mode, "nul\n") == 0;
     for (int i = 0; i < size; i++)
-        putchar(digit);
+        putchar(has_nul && i == 7 ? '\0' : digit);
     if (strcmp(mode, "unterminated\n") == 0)
         return 0;
-    if (strcmp(mode, "nul\n") == 0)
-        putchar('\0');
     putchar('\n');
     if (strcmp(mode, "extra\n") == 0)
         puts("VERIFIED extra");
