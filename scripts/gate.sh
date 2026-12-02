@@ -1,8 +1,31 @@
-#!/bin/bash
-# The entry's gate. Every planned test is listed; a test not built yet shows RED.
+#!/usr/bin/env bash
+# Copyright 2026 Adrian Ferguson
+# SPDX-License-Identifier: Apache-2.0
+set -u
 cd "$(dirname "$0")/.." || exit 1
-source scripts/lib/gate-lib.sh
-gate_begin "__ENTRY__"
-# gate_case T1 "host unit tests" make -C tests/host test
-gate_todo T1 "host unit tests"
-gate_end
+# T0 runs live. A planned row must keep the entry gate red.
+machine=${1:-${QVM_MACHINE:-}}
+red=0
+echo '| Test | Check | Result |'
+echo '| --- | --- | --- |'
+if [[ -z $machine ]]; then
+    echo '| T0 | 64 bytes from host to guest client | FAIL (machine name required) |'
+    red=1
+elif bash tests/target/t0_skeleton.sh "$machine" >&2; then
+    echo '| T0 | 64 bytes from host to guest client | PASS |'
+else
+    echo '| T0 | 64 bytes from host to guest client | FAIL |'
+    red=1
+fi
+gate_todo() {
+    printf '| %s | %s | RED (planned) |\n' "$1" "$2"
+    red=1
+}
+gate_todo T1 'Host framing and channels'
+gate_todo T2 '10000 report exchanges'
+gate_todo T3 'Channel allocation and 1024 byte echo'
+gate_todo T4 'Key version info through the port'
+gate_todo T5 'Local unlock and refusal cases'
+gate_todo T6 'Rights before, during and after a session'
+gate_todo T7 '100000 transactions, removal and lost replies'
+exit "$red"

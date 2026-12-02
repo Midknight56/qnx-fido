@@ -1,0 +1,9 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/qnx-fido-foundation/tests/host'
+mkdir -p ../../build/host
+gcc -I../../include -I../../src/fido-hid/core -std=c11 -Wall -Wextra -Werror test_contracts.c -o ../../build/host/test_contracts
+../../build/host/test_contracts
+PASS host: link vector, length limits and device layout
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/qnx-fido-foundation/tests/host'

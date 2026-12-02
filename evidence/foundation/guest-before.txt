@@ -1,0 +1,2 @@
+FAIL T0: no input report
+guest client exit 1
