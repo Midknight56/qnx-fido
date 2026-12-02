@@ -21,7 +21,12 @@ gate_todo() {
     printf '| %s | %s | RED (planned) |\n' "$1" "$2"
     red=1
 }
-gate_todo T1 'Host framing and channels'
+if bash src/fido-hid/core/test_ctaphid.sh >&2; then
+    echo '| T1 | Host framing and channels | PASS |'
+else
+    echo '| T1 | Host framing and channels | FAIL |'
+    red=1
+fi
 gate_todo T2 '10000 report exchanges'
 gate_todo T3 'Channel allocation and 1024 byte echo'
 gate_todo T4 'Key version info through the port'
