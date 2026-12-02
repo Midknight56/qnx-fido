@@ -1,43 +1,39 @@
 # Build Keygate 0.1.0
 
-Use Ubuntu 24.04 in WSL with the QNX SDP 8.0 kit. The guest is the x86_64 QNX 8.0 Quick Start image. Run these commands in Bash from the checkout. The host build uses gcc. The guest build uses `qcc -Vgcc_ntox86_64`.
+Run the commands in Bash on Ubuntu 24.04. The guest uses the QNX 8.0 Quick Start image 0.5.0 for x86_64. Use QNX SDP 8.0 and the `qcc` toolchain with target `gcc_ntox86_64`. Install the kit at `~/qnx800` and use the stock QEMU 8.2.2 package.
 
-```bash
-source ~/qnx800/qnxsdp-env.sh
-bash scripts/build.sh
-make -C tests/host test
+The host needs the following packages.
+
+```text
+qemu-system-x86 gcc make git cmake ninja-build pkg-config python3 python3-cryptography openssh-client sshpass
 ```
 
-The sender and host test are in `build/host/`. The module, guest client and contract test are in `build/x86_64/`. These folders are local build output.
+The account running the demo needs access to `/dev/kvm`. Put the Quick Start output with `disk-qemu` and `ifs.bin` in `~/qsti/qemu/output`, or set `KEYGATE_IMAGE` to that folder. Keep the stock guest account for this local demo. By default the launcher uses ports 2222 and 2225. Both listen only on the host. Set `SSH_PORT` and `LINK_PORT` if those ports are in use.
 
-## Named test machine
+## Run the judge path
 
-Use an unused machine name. The runner boots a fresh guest disk on each start. The socket for the second serial port listens on the local host. The test looks up its port, copies the two guest files into `/tmp`, mounts the module, runs the client with root rights and unmounts the module. The guest's normal input server stays running.
-
-```bash
-machine=keygate-t0
-qvm up "$machine" --serial-link || exit 1
-trap 'qvm down "$machine"' EXIT
-bash tests/target/t0_skeleton.sh "$machine"
-bash scripts/gate.sh "$machine"
-```
-
-T0 prints the sent and received bytes and checks all 64. The gate runs T0 again and lists T1 through T7. Its exit code is 1 while any planned row is red. To copy only the guest files, run `bash scripts/deploy.sh "$machine"`.
-
-## Stock emulator
-
-The standalone launcher needs the raw disk and `ifs.bin` in the image output folder. It uses a temporary disk snapshot and opens no window. Its first serial port is the console. Its second is the link. The default SSH port is 2222 and the link port is 2225. Set `SSH_PORT` and `LINK_PORT` to choose other local ports.
+From the project checkout, run this command.
 
 ```bash
-bash scripts/run-qemu.sh "$HOME/qsti/qemu/output"
+bash evidence/7-I/judge-path.sh
 ```
 
-From a second terminal, copy `build/x86_64/devh-link.so` and `build/x86_64/skeleton_client` to the guest's `/tmp` with `scp -P 2222` and the guest account `qnxuser@127.0.0.1`. In the guest run `sudo mount -T io-hid /tmp/devh-link.so`, then `sudo /tmp/skeleton_client`. Start `build/host/hidlinkd 2225` on the host with a pipe as its input. It sends the descriptor immediately. Write 64 binary bytes to the pipe once the client prints READY. Unmount with `sudo umount /dev/io-hid/devh-link.so`. Stop the emulator from its console. The automated T0 command above uses the named machine runner.
+The script clones the current commit into a new temporary folder. It sources the kit environment and runs the [project build](scripts/build.sh). The [library build](src/libfido2-qnx/build.sh) fetches pinned libfido2 and libcbor sources with the [fetch script](scripts/fetch-upstream.sh). Their source and build folders stay outside the checkout. The script builds Keygate and a key presence check with `qcc`.
 
-## Upstream libraries
+The [launcher](scripts/run-qemu.sh) starts a fresh guest disk snapshot with no window. The first serial port is the console. The second goes to `/dev/ser2` in the guest and a local socket on the host. The bridge opens that socket with the software key. The rig needs no USB setup.
 
-The foundation build needs no upstream checkout. To prepare the two sources for package 7 E, run the command below. It fetches libcbor at tag `v0.15.0` and libfido2 at tag `1.17.0`. It checks the revisions from C4. The destination must be outside this checkout.
+The script copies the module and programs into a guest test folder. It starts the driver, waits for `/dev/fido/0` and mounts the module into the running HID server. It starts the first software key and checks that it is present. It then runs `keygate enroll` and `keygate verify` in the first store. Look for `VERIFIED` and the credential identity. This is the successful unlock check.
+
+The script stops the first key and waits for its removal. It starts another software key and enrols that key in a separate store. It then tries the original store with this key. Look for `Refused: key did not answer` and a refusal with exit 1. The script stops the bridge and guest before it exits.
+
+For a test lab that already has the named machine runner, set `QVM_MACHINE` to a free name before the same command. This uses the stock QEMU binary, a fresh disk overlay and a second serial port. The lab runner picks the ports.
 
 ```bash
-bash scripts/fetch-upstream.sh "$HOME/.cache/keygate/upstream"
+QVM_MACHINE=keygate-judge bash evidence/7-I/judge-path.sh
 ```
+
+The [saved run](evidence/7-I/judge-path.txt) shows the commands and results.
+
+## Run the project checks
+
+With a fresh named guest and the second serial port enabled, run `bash scripts/gate.sh "$machine"`. See the [gate](scripts/gate.sh) for the checks and their inputs.

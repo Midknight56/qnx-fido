@@ -1,0 +1,104 @@
+Stock launcher. The named machine supervisor reserved the two local ports.
+
+SSH_PORT=22210 LINK_PORT=22215 bash evidence/7-I/judge-path.sh
+QEMU 8.2.2
++ git --git-dir=/mnt/d/Projects/qnx-entries/qnx-fido/.git/worktrees/qnx-fido-7-I bundle create /tmp/tmp.mvNq1cV5y6/source.bundle HEAD
++ git -c advice.detachedHead=false clone --quiet --no-local /tmp/tmp.mvNq1cV5y6/source.bundle /tmp/tmp.mvNq1cV5y6/checkout
++ cd /tmp/tmp.mvNq1cV5y6/checkout
++ git rev-parse --short HEAD
+765bfe1
++ source /home/qnx/qnx800/qnxsdp-env.sh
++ bash scripts/build.sh
+make: Entering directory '/tmp/tmp.mvNq1cV5y6/checkout/tests/host'
+mkdir -p ../../build/host
+gcc -I../../include -I../../src/fido-hid/core -std=c11 -Wall -Wextra -Werror test_contracts.c -o ../../build/host/test_contracts
+../../build/host/test_contracts
+PASS host: link vector, length limits and device layout
+make: Leaving directory '/tmp/tmp.mvNq1cV5y6/checkout/tests/host'
++ bash src/libfido2-qnx/build.sh /tmp/tmp.mvNq1cV5y6/libraries
++ bash src/keygate/build.sh /tmp/tmp.mvNq1cV5y6/keygate /tmp/tmp.mvNq1cV5y6/libraries/install
++ qcc -Vgcc_ntox86_64 -Iinclude src/libfido2-qnx/t4_presence.c -o /tmp/tmp.mvNq1cV5y6/presence
+Project and both libraries built
++ env QEMU=/usr/bin/qemu-system-x86_64 SSH_PORT=22210 LINK_PORT=22215 bash scripts/run-qemu.sh /home/qnx/qsti/qemu/output
+Fresh guest ready
++ guest_root mkdir\ -m\ 0755\ /tmp/keygate-judge\ \&\&\ chown\ qnxuser\ /tmp/keygate-judge
++ guest_upload build/x86_64/devh-link.so build/x86_64/fido-hid /tmp/tmp.mvNq1cV5y6/keygate /tmp/tmp.mvNq1cV5y6/presence /tmp/keygate-judge
++ guest_root chown\ 0\ /tmp/keygate-judge\ /tmp/keygate-judge/\*\ \&\&\ mkdir\ -m\ 0700\ /tmp/keygate-judge/first\ /tmp/keygate-judge/second
++ guest_root on\ -d\ /tmp/keygate-judge/fido-hid\ \</dev/null\ \>/tmp/keygate-judge/driver.log\ 2\>\&1
++ guest_root on\ -W\ 8\ -w\ /dev/fido/0
++ guest_root mount\ -T\ io-hid\ /tmp/keygate-judge/devh-link.so
++ build/host/hidlinkd 22215 --softkey host/hidlinkd/softkey.py
++ guest_root /tmp/keygate-judge/presence\ present
+Software key is attached
++ guest_root /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/first
+PASS judge path: first software key enrolled
++ guest_root /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
+VERIFIED fcab5500574cb17d5e7779770d68628e9efb6c17ba2ab2286e8ea3cd6cc66e64
+PASS judge path: enrolled key accepted for unlock
++ kill 1628296
++ guest_root /tmp/keygate-judge/presence\ absent
+Device has no key
++ build/host/hidlinkd 22215 --softkey host/hidlinkd/softkey.py
++ guest_root /tmp/keygate-judge/presence\ present
+Software key is attached
++ guest_root /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/second
+PASS judge path: different software key enrolled in a separate store
++ guest_root /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
+Refused: key did not answer
+PASS judge path: different key refused with exit 1
++ kill 1629080
++ kill 1619316
+Exit 0
+Named machine supervisor is inactive.
+
+Named guest. Same image and stock QEMU binary.
+
+QVM_MACHINE=l3-sol-c-7 bash evidence/7-I/judge-path.sh
+QEMU 8.2.2
++ git --git-dir=/mnt/d/Projects/qnx-entries/qnx-fido/.git/worktrees/qnx-fido-7-I bundle create /tmp/tmp.4CeTDRzQBr/source.bundle HEAD
++ git clone --quiet --no-local /tmp/tmp.4CeTDRzQBr/source.bundle /tmp/tmp.4CeTDRzQBr/checkout
++ cd /tmp/tmp.4CeTDRzQBr/checkout
++ git rev-parse --short HEAD
+1e67ed6
++ source /home/qnx/qnx800/qnxsdp-env.sh
++ bash scripts/build.sh
+make: Entering directory '/tmp/tmp.4CeTDRzQBr/checkout/tests/host'
+mkdir -p ../../build/host
+gcc -I../../include -I../../src/fido-hid/core -std=c11 -Wall -Wextra -Werror test_contracts.c -o ../../build/host/test_contracts
+../../build/host/test_contracts
+PASS host: link vector, length limits and device layout
+make: Leaving directory '/tmp/tmp.4CeTDRzQBr/checkout/tests/host'
++ bash src/libfido2-qnx/build.sh /tmp/tmp.4CeTDRzQBr/libraries
++ bash src/keygate/build.sh /tmp/tmp.4CeTDRzQBr/keygate /tmp/tmp.4CeTDRzQBr/libraries/install
++ qcc -Vgcc_ntox86_64 -Iinclude src/libfido2-qnx/t4_presence.c -o /tmp/tmp.4CeTDRzQBr/presence
+Project and both libraries built
++ env QVM_IMG=/home/qnx/qsti/qemu/output qvm up l3-sol-c-7 --serial-link --qemu /usr/bin/qemu-system-x86_64
++ qvm info l3-sol-c-7
+Fresh guest ready
++ qvm sudo l3-sol-c-7 mkdir\ -m\ 0755\ /tmp/keygate-judge\ \&\&\ chown\ qnxuser\ /tmp/keygate-judge
++ qvm put l3-sol-c-7 build/x86_64/devh-link.so build/x86_64/fido-hid /tmp/tmp.4CeTDRzQBr/keygate /tmp/tmp.4CeTDRzQBr/presence /tmp/keygate-judge
++ qvm sudo l3-sol-c-7 chown\ 0\ /tmp/keygate-judge\ /tmp/keygate-judge/\*\ \&\&\ mkdir\ -m\ 0700\ /tmp/keygate-judge/first\ /tmp/keygate-judge/second
++ qvm sudo l3-sol-c-7 on\ -d\ /tmp/keygate-judge/fido-hid\ \</dev/null\ \>/tmp/keygate-judge/driver.log\ 2\>\&1
++ qvm sudo l3-sol-c-7 on\ -W\ 8\ -w\ /dev/fido/0
++ qvm sudo l3-sol-c-7 mount\ -T\ io-hid\ /tmp/keygate-judge/devh-link.so
++ build/host/hidlinkd 22255 --softkey host/hidlinkd/softkey.py
++ qvm sudo l3-sol-c-7 /tmp/keygate-judge/presence\ present
+Software key is attached
++ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/first
+PASS judge path: first software key enrolled
++ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
+VERIFIED 414e30d02b51d966e857337e6e86d4c2f13b13d91d459c39071790a0ae24726c
+PASS judge path: enrolled key accepted for unlock
++ qvm sudo l3-sol-c-7 /tmp/keygate-judge/presence\ absent
+Device has no key
++ build/host/hidlinkd 22255 --softkey host/hidlinkd/softkey.py
++ qvm sudo l3-sol-c-7 /tmp/keygate-judge/presence\ present
+Software key is attached
++ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/second
+PASS judge path: different software key enrolled in a separate store
++ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
+Refused: key did not answer
+PASS judge path: different key refused with exit 1
++ qvm down l3-sol-c-7
+Exit 0
+Named guest is inactive.
