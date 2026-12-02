@@ -1,0 +1,43 @@
+PASS raw frame audit/frame00.png, 0 audit rows
+PASS raw frame audit/frame01.png, 1 audit rows
+PASS raw frame audit/frame02.png, 3 audit rows
+PASS raw frame audit/frame03.png, 4 audit rows
+PASS raw frame audit/frame04.png, 5 audit rows
+PASS raw frame audit/frame05.png, 6 audit rows
+PASS raw frame audit/frame06.png, 7 audit rows
+PASS raw frame audit/frame07.png, 8 audit rows
+PASS 01-unlock at 0s
+PASS 01-unlock at 2s
+PASS 01-unlock at 4s
+PASS 01-unlock at 6s
+PASS 01-unlock at 8s
+PASS still 01-unlock.png
+PASS 02-service at 0s
+PASS 02-service at 2s
+PASS 02-service at 4s
+PASS 02-service at 6s
+PASS 03-expiry at 0s
+PASS 03-expiry at 2s
+PASS 03-expiry at 4s
+PASS 03-expiry at 6s
+PASS 03-expiry at 8s
+PASS 03-expiry at 10s
+PASS 04-refusals at 0s
+PASS 04-refusals at 2s
+PASS 04-refusals at 4s
+PASS 04-refusals at 6s
+PASS 04-refusals at 8s
+PASS 04-refusals at 10s
+PASS still 04-refusals.png
+PASS raw frame full/frame00.png, 8 audit rows
+PASS raw frame full/frame00.png, 8 audit rows
+PASS 05-audit at 0s
+PASS 05-audit at 2s
+PASS 05-audit at 4s
+PASS 05-audit at 6s
+PASS 06-gate at 0s
+PASS 06-gate at 2s
+PASS 06-gate at 4s
+PASS 06-gate at 6s
+PASS 06-gate at 8s
+PASS still 06-gate.png
