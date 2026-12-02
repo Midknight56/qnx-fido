@@ -57,7 +57,12 @@ else
     echo '| T4 | Key version info through the port | FAIL |'
     red=1
 fi
-gate_todo T5 'Local unlock and refusal cases'
+if [[ -n $machine ]] && bash src/keygate/t5.sh "$machine" >&2; then
+    echo '| T5 | Local unlock and refusal cases | PASS |'
+else
+    echo '| T5 | Local unlock and refusal cases | FAIL |'
+    red=1
+fi
 gate_todo T6 'Rights before, during and after a session'
 gate_todo T7 '100000 transactions, removal and lost replies'
 exit "$red"
