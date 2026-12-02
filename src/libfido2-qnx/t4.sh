@@ -28,7 +28,11 @@ cleanup() {
         wait "$bridge" || true
     fi
     if ((started)); then
-        qvm sudo "$machine" slay -f "$driver" || rc=1
+        qvm sudo "$machine" slay -f "$driver" || true
+        if ! qvm sudo "$machine" "test ! -e /dev/fido/0"; then
+            echo "FAIL T4: test driver left its device path registered" >&2
+            rc=1
+        fi
     fi
     if ((mounted)); then
         qvm sudo "$machine" umount "/dev/io-hid/$module" || rc=1
@@ -55,9 +59,9 @@ sdk_lib="$QNX_TARGET/x86_64/usr/lib"
 "${target[@]}" src/fido-hid/qnx/fido_hid.c src/fido-hid/core/ctaphid.c -lhiddi -o "$scratch/$driver"
 gcc -std=gnu11 -Wall -Wextra -Werror -Iinclude host/hidlinkd/main.c -o "$scratch/hidlinkd"
 
+copied=1
 qvm put "$machine" "$scratch/$module" "$scratch/$driver" \
     "$scratch/keygate-t4-info" "$scratch/keygate-t4-presence" /tmp
-copied=1
 qvm sudo "$machine" "on -d /tmp/$driver </dev/null >$guest_log 2>&1"
 started=1
 if ! qvm sudo "$machine" on -W 8 -w /dev/fido/0; then
@@ -90,9 +94,12 @@ else
     exit 1
 fi
 cat "$scratch/wire"
-grep -Fxq 'Version FIDO_2_0' <<< "$versions"
-grep -Eq '^To key ffffffff860008[0-9a-f]{114}$' "$scratch/wire"
-grep -Eq '^From key ffffffff860011[0-9a-f]{114}$' "$scratch/wire"
-[[ $(grep -Ec '^To key [0-9a-f]{8}90000104[0-9a-f]{112}$' "$scratch/wire") -eq 2 ]]
-[[ $(grep -Ec '^From key [0-9a-f]{8}90[0-9a-f]{4}00[0-9a-f]{112}$' "$scratch/wire") -eq 2 ]]
+if ! grep -Fxq 'Version FIDO_2_0' <<< "$versions" ||
+   ! grep -Eq '^To key ffffffff860008[0-9a-f]{114}$' "$scratch/wire" ||
+   ! grep -Eq '^From key ffffffff860011[0-9a-f]{114}$' "$scratch/wire" ||
+   [[ $(grep -Ec '^To key [0-9a-f]{8}90000104[0-9a-f]{112}$' "$scratch/wire") -ne 2 ]] ||
+   [[ $(grep -Ec '^From key [0-9a-f]{8}90[0-9a-f]{4}00[0-9a-f]*4649444f5f325f30[0-9a-f]*$' "$scratch/wire") -ne 2 ]]; then
+    echo "FAIL T4: expected INIT and two GetInfo exchanges with FIDO_2_0" >&2
+    exit 1
+fi
 echo "PASS T4: library read FIDO_2_0 from the attached key"
