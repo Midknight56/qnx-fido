@@ -1,0 +1,10 @@
+| Test | Check | Result |
+| --- | --- | --- |
+| T0 | 64 bytes from host to guest client | PASS |
+| T1 | Host framing and channels | RED (planned) |
+| T2 | 10000 report exchanges | RED (planned) |
+| T3 | Channel allocation and 1024 byte echo | RED (planned) |
+| T4 | Key version info through the port | RED (planned) |
+| T5 | Local unlock and refusal cases | RED (planned) |
+| T6 | Rights before, during and after a session | RED (planned) |
+| T7 | 100000 transactions, removal and lost replies | RED (planned) |

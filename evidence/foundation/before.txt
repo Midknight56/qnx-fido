@@ -1,0 +1,12 @@
+make: Entering directory '/mnt/d/Projects/qnx-entries/_wt/qnx-fido-foundation/tests/host'
+mkdir -p ../../build/host
+gcc -I../../include -I../../src/fido-hid/core -std=c11 -Wall -Wextra -Werror test_contracts.c -o ../../build/host/test_contracts
+test_contracts.c:4:10: fatal error: hidlink_proto.h: No such file or directory
+    4 | #include "hidlink_proto.h"
+      |          ^~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:14: ../../build/host/test_contracts] Error 1
+make: Leaving directory '/mnt/d/Projects/qnx-entries/_wt/qnx-fido-foundation/tests/host'
+host exit 2
+FAIL T0: link module and host sender must be built
+T0 exit 1
