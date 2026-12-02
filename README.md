@@ -2,11 +2,11 @@
 
 **Technological Implementation.** Keygate uses the QNX HID driver kit to register a FIDO security key and expose it at `/dev/fido/0`. The driver assembles key messages across multiple reports. 100000 transactions passed with 0 framing errors. Check it: the [registration module](src/devh-link/link_module.c), [device driver](src/fido-hid/qnx/fido_hid.c) [packet code](src/fido-hid/core/ctaphid.c) and the [load test](evidence/7-H/t7-after.txt).
 
-**Design.** Enrol a key once. Each unlock asks for a fresh signed answer, checks touch and saves the new counter before accepting it. A prior answer, a repeated counter and an answer without touch are all refused. Check it: [enrolment and verification](src/keygate/keygate.c) and the [local verification results](evidence/7-F/t5-after.txt).
+**Design.** Enrol a key once. Each unlock asks for a fresh signed answer, checks touch and saves the new counter before accepting it. A prior answer, a repeated counter and an answer without touch are all refused. In the saved run the stored counter only rose, to 7. Check it: [enrolment and verification](src/keygate/keygate.c) and the [local verification results](evidence/7-F/t5-after.txt).
 
 **Potential Impact.** A technician can prove they hold the enrolled key on the machine itself. This gives a service app a way to move away from shared passwords. A timed session gives the service tool its rights, and 14 audit rows match every attempt. Check it: the [local verification flow](src/keygate/README.md) the [different key refusal](evidence/7-I/judge-path.txt) and the [session test](evidence/7-G/t6-after.txt).
 
-**Innovation & AI Creativity.** The bridge carries the same security key reports from a software key or a raw host device. A judge can try the full key check with no physical key. All 10 gate rows pass on fresh machines. Check it: the [bridge](host/hidlinkd/main.c), the [software key](host/hidlinkd/softkey.py) the [build guide](BUILD.md) and the [entry gate](evidence/gate/gate-2026-12-02.md).
+**Innovation & AI Creativity.** The bridge carries the same security key reports from a software key or a raw host device. A judge can try the full key check with no physical key. All 10 gate rows pass on fresh machines, and with no root all 8 fresh test machines passed. Check it: the [bridge](host/hidlinkd/main.c), the [software key](host/hidlinkd/softkey.py) the [build guide](BUILD.md) the [entry gate](evidence/gate/gate-2026-12-02.md) and the [no root run](evidence/gate/gate-2026-12-02-repo-qvm.md).
 
 ## In short
 
