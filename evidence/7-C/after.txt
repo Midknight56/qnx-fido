@@ -1,0 +1,10 @@
+test_enrol_and_sign_fresh_challenges (__main__.BridgeTest.test_enrol_and_sign_fresh_challenges) ... ok
+test_missing_device (__main__.BridgeTest.test_missing_device) ... ok
+test_raw_report_id_fixture (__main__.BridgeTest.test_raw_report_id_fixture) ... ok
+test_softkey_init_and_fragmented_ping (__main__.BridgeTest.test_softkey_init_and_fragmented_ping) ... ok
+test_t0_stdin (__main__.BridgeTest.test_t0_stdin) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.504s
+
+OK

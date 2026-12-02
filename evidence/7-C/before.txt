@@ -1,0 +1,90 @@
+test_enrol_and_sign_fresh_challenges (__main__.BridgeTest.test_enrol_and_sign_fresh_challenges) ... FAIL
+test_missing_device (__main__.BridgeTest.test_missing_device) ... FAIL
+test_raw_report_id_fixture (__main__.BridgeTest.test_raw_report_id_fixture) ... FAIL
+test_softkey_init_and_fragmented_ping (__main__.BridgeTest.test_softkey_init_and_fragmented_ping) ... FAIL
+test_t0_stdin (__main__.BridgeTest.test_t0_stdin) ... ok
+
+======================================================================
+FAIL: test_enrol_and_sign_fresh_challenges (__main__.BridgeTest.test_enrol_and_sign_fresh_challenges)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 74, in connected
+    peer, _ = server.accept()
+              ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 295, in accept
+    fd, addr = self._accept()
+               ^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 131, in test_enrol_and_sign_fresh_challenges
+    with self.connected("--softkey", KEY, "--touch-file", touch) as (peer, _):
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 82, in connected
+    self.fail(f"bridge exited {process.returncode}: {process.stderr.read().decode().strip()}")
+AssertionError: bridge exited 2: usage: hidlinkd PORT < report.bin
+
+======================================================================
+FAIL: test_missing_device (__main__.BridgeTest.test_missing_device)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 123, in test_missing_device
+    self.assertEqual(result.returncode, 1)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_raw_report_id_fixture (__main__.BridgeTest.test_raw_report_id_fixture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 74, in connected
+    peer, _ = server.accept()
+              ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 295, in accept
+    fd, addr = self._accept()
+               ^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 185, in test_raw_report_id_fixture
+    with self.connected("--hidraw", os.ttyname(slave)) as (peer, _):
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 82, in connected
+    self.fail(f"bridge exited {process.returncode}: {process.stderr.read().decode().strip()}")
+AssertionError: bridge exited 2: usage: hidlinkd PORT < report.bin
+
+======================================================================
+FAIL: test_softkey_init_and_fragmented_ping (__main__.BridgeTest.test_softkey_init_and_fragmented_ping)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 74, in connected
+    peer, _ = server.accept()
+              ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 295, in accept
+    fd, addr = self._accept()
+               ^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 98, in test_softkey_init_and_fragmented_ping
+    with self.connected("--softkey", KEY) as (peer, _):
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C/host/hidlinkd/test_bridge.py", line 82, in connected
+    self.fail(f"bridge exited {process.returncode}: {process.stderr.read().decode().strip()}")
+AssertionError: bridge exited 2: usage: hidlinkd PORT < report.bin
+
+----------------------------------------------------------------------
+Ran 5 tests in 9.024s
+
+FAILED (failures=4)
