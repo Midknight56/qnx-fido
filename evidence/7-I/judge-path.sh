@@ -15,6 +15,7 @@ emulator=
 named_guest=0
 
 stop_bridge() {
+    trace kill "$bridge"
     kill "$bridge" 2>/dev/null || true
     wait "$bridge" 2>/dev/null || true
     bridge=
@@ -27,6 +28,7 @@ cleanup() {
         run qvm down "$machine"
         if systemctl is-active --quiet "qvm-$machine"; then status=1; fi
     elif [[ -n $emulator ]]; then
+        trace kill "$emulator"
         kill "$emulator" 2>/dev/null || true
         wait "$emulator" 2>/dev/null || true
     fi
@@ -37,7 +39,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-trace() { printf '+ ' >&2; printf '%q ' "$@" >&2; printf '\n' >&2; }
+trace() { printf '+ %q' "$1" >&2; shift; printf ' %q' "$@" >&2; printf '\n' >&2; }
 run() { trace "$@"; "$@"; }
 logged() {
     trace "$@"
@@ -59,7 +61,7 @@ if ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
     source_repo=$scratch/source.bundle
     run git --git-dir="$gitdir" bundle create "$source_repo" HEAD
 fi
-run git clone --quiet --no-local "$source_repo" "$scratch/checkout"
+run git -c advice.detachedHead=false clone --quiet --no-local "$source_repo" "$scratch/checkout"
 run cd "$scratch/checkout"
 run git rev-parse --short HEAD
 trace source ~/qnx800/qnxsdp-env.sh
