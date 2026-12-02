@@ -1,0 +1,84 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 948706b..79d9be4 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -80,6 +80,8 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
+ elseif(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD" OR
+     CMAKE_SYSTEM_NAME STREQUAL "MidnightBSD")
+ 	list(APPEND FIDO_SOURCES hid_freebsd.c hid_unix.c)
++elseif(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++	list(APPEND FIDO_SOURCES hid_custom.c)
+ else()
+ 	message(FATAL_ERROR "please define a hid backend for your platform")
+ endif()
+diff --git a/src/hid_custom.c b/src/hid_custom.c
+new file mode 100644
+index 0000000..25f5167
+--- /dev/null
++++ b/src/hid_custom.c
+@@ -0,0 +1,65 @@
++#include "fido.h"
++
++/* Device I/O is supplied through fido_dev_set_io_functions. */
++void *
++fido_hid_open(const char *path)
++{
++	(void)path;
++	return (NULL);
++}
++
++void
++fido_hid_close(void *handle)
++{
++	(void)handle;
++}
++
++int
++fido_hid_read(void *handle, unsigned char *buf, size_t len, int ms)
++{
++	(void)handle;
++	(void)buf;
++	(void)len;
++	(void)ms;
++	return (-1);
++}
++
++int
++fido_hid_write(void *handle, const unsigned char *buf, size_t len)
++{
++	(void)handle;
++	(void)buf;
++	(void)len;
++	return (-1);
++}
++
++int
++fido_hid_set_sigmask(void *handle, const fido_sigset_t *sigmask)
++{
++	(void)handle;
++	(void)sigmask;
++	return (FIDO_ERR_INVALID_ARGUMENT);
++}
++
++size_t
++fido_hid_report_in_len(void *handle)
++{
++	(void)handle;
++	return (0);
++}
++
++size_t
++fido_hid_report_out_len(void *handle)
++{
++	(void)handle;
++	return (0);
++}
++
++int
++fido_hid_manifest(fido_dev_info_t *list, size_t capacity, size_t *count)
++{
++	(void)list;
++	(void)capacity;
++	*count = 0;
++	return (FIDO_OK);
++}

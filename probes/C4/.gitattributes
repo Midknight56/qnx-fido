@@ -1,0 +1,2 @@
+*.cmake text eol=lf
+*.patch text eol=lf -whitespace
