@@ -1,0 +1,27 @@
+uid=0
+pidin security types (first twelve lines):
+     pid type             name
+       1 -                /proc/boot/procnto-smp-instr
+   16386 -                proc/boot/slm
+   20483 -                proc/boot/slogger2
+   20484 -                proc/boot/pci-server
+   32773 -                proc/boot/devb-eide
+   81926 -                system/bin/random
+   81927 -                proc/boot/devc-ser8250
+   81928 -                system/bin/pipe
+   81929 -                system/bin/dumper
+   81930 -                system/bin/devc-pty
+   81931 -                system/bin/io-sock
+pidin policy process matches:
+(none)
+pidin process manager options:
+     pid Arguments
+       1 procnto-smp-instr -mr -d 022 -u 066 -F 2000
+Policy entries in /proc/boot:
+libsecpol.so.1
+Shell scripts in /proc/boot:
+/proc/boot/mount_fs.sh
+secpol -Q:
+policy id:0
+secpolpush path:
+/usr/bin/secpolpush
