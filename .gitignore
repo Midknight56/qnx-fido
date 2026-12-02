@@ -22,3 +22,4 @@ qnx800/
 *.keystore
 # Large data fetched by script
 data/raw/
+__pycache__/
