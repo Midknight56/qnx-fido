@@ -27,6 +27,12 @@ else
     echo '| T1 | Host framing and channels | FAIL |'
     red=1
 fi
+if bash host/hidlinkd/test.sh >&2; then
+    echo '| BR | Host bridge answers INIT and PING with the software key | PASS |'
+else
+    echo '| BR | Host bridge answers INIT and PING with the software key | FAIL |'
+    red=1
+fi
 gate_todo T2 '10000 report exchanges'
 gate_todo T3 'Channel allocation and 1024 byte echo'
 gate_todo T4 'Key version info through the port'
