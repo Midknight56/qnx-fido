@@ -1,0 +1,5 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+bash: src/session/build.sh: No such file or directory
+FAIL T6: session programs are not available
