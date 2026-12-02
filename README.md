@@ -37,7 +37,7 @@ Find the full [design](DESIGN.md) and the [module codelab](codelab/log-in-to-a-q
 
 The judge path uses a software key with touch represented by its test state. The rig needs no USB setup. A physical key and a board still need testing. This demo ends when the verifier accepts or refuses the key.
 
-T6, timed service access, is planned. <!-- Lane lead. Add the verified service session result here. -->
+Timed service access: the service tool cannot set the clock while locked, can after the key check, and cannot again when the session time ends. Every attempt is in the audit log. See [T6](evidence/7-G/t6-after.txt).
 
 T7, faults and load, is planned. <!-- Lane lead. Add the verified fault and load result here. -->
 

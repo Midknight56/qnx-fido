@@ -63,6 +63,11 @@ else
     echo '| T5 | Local unlock and refusal cases | FAIL |'
     red=1
 fi
-gate_todo T6 'Rights before, during and after a session'
+if [[ -n $machine ]] && bash src/session/t6.sh "$machine-t6" >&2; then
+    echo '| T6 | Rights before, during and after a session | PASS |'
+else
+    echo '| T6 | Rights before, during and after a session | FAIL |'
+    red=1
+fi
 gate_todo T7 '100000 transactions, removal and lost replies'
 exit "$red"
