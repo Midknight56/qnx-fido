@@ -39,6 +39,12 @@ else
     echo '| T2 | 10000 report exchanges | FAIL |'
     red=1
 fi
+if [[ -n $machine ]] && bash host/hidlinkd/test_idle_guest.sh "$machine" >&2; then
+    echo '| IDLE | Software key stays registered for 30 idle seconds | PASS |'
+else
+    echo '| IDLE | Software key stays registered for 30 idle seconds | FAIL |'
+    red=1
+fi
 gate_todo T3 'Channel allocation and 1024 byte echo'
 gate_todo T4 'Key version info through the port'
 gate_todo T5 'Local unlock and refusal cases'
