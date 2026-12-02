@@ -45,7 +45,12 @@ else
     echo '| IDLE | Software key stays registered for 30 idle seconds | FAIL |'
     red=1
 fi
-gate_todo T3 'Channel allocation and 1024 byte echo'
+if [[ -n $machine ]] && bash src/fido-hid/qnx/t3.sh "$machine" >&2; then
+    echo '| T3 | Channel allocation and 1024 byte echo | PASS |'
+else
+    echo '| T3 | Channel allocation and 1024 byte echo | FAIL |'
+    red=1
+fi
 gate_todo T4 'Key version info through the port'
 gate_todo T5 'Local unlock and refusal cases'
 gate_todo T6 'Rights before, during and after a session'
