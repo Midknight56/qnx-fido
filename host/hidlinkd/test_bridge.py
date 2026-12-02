@@ -12,6 +12,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import tty
 import unittest
 from contextlib import contextmanager
@@ -92,6 +93,76 @@ class BridgeTest(unittest.TestCase):
             stream.seek(0)
             with self.connected(stdin=stream) as (peer, _):
                 self.assertEqual(read_socket(peer, 68), frame(2, data))
+
+    @contextmanager
+    def idle_modes(self):
+        master, slave = pty.openpty()
+        try:
+            tty.setraw(slave)
+            yield (
+                ("stdin", (), {"stdin": subprocess.PIPE}),
+                ("hidraw", ("--hidraw", os.ttyname(slave)), {}),
+                ("softkey", ("--softkey", KEY), {}),
+            )
+        finally:
+            os.close(master)
+            os.close(slave)
+
+    def test_idle_heartbeats(self):
+        with self.idle_modes() as modes:
+            for mode, args, kwargs in modes:
+                with self.subTest(mode=mode), self.connected(*args, **kwargs) as (peer, process):
+                    peer.settimeout(1.5)
+                    last = time.monotonic()
+                    for _ in range(3):
+                        try:
+                            heartbeat = read_socket(peer, 4)
+                        except TimeoutError:
+                            self.fail("no heartbeat within 1.5 seconds")
+                        now = time.monotonic()
+                        self.assertEqual(heartbeat, bytes.fromhex("04000004"))
+                        self.assertGreaterEqual(now - last, 0.75)
+                        last = now
+                    if mode == "stdin":
+                        process.stdin.write(bytes(64))
+                        process.stdin.flush()
+                        self.assertEqual(read_socket(peer, 68), frame(2, bytes(64)))
+
+    def test_partial_frame_reconnect(self):
+        descriptor = frame(1, DESCRIPTOR)
+        with self.idle_modes() as modes:
+            for mode, args, kwargs in modes:
+                with self.subTest(mode=mode), socket.socket() as server:
+                    server.bind(("127.0.0.1", 0))
+                    server.listen()
+                    server.settimeout(3)
+                    cmd = [BRIDGE, str(server.getsockname()[1]), *args]
+                    with subprocess.Popen(cmd, stderr=subprocess.PIPE, **kwargs) as process:
+                        try:
+                            peer, _ = server.accept()
+                            with peer:
+                                peer.settimeout(3)
+                                self.assertEqual(read_socket(peer, len(descriptor)), descriptor)
+                                peer.sendall(frame(3, bytes(64))[:12])
+                                dropped = time.monotonic()
+                            server.settimeout(7)
+                            try:
+                                peer, _ = server.accept()
+                            except TimeoutError:
+                                self.fail(f"no reconnect within 7 seconds (exit {process.poll()})")
+                            with peer:
+                                peer.settimeout(1.5)
+                                self.assertEqual(read_socket(peer, len(descriptor)), descriptor)
+                                self.assertGreaterEqual(time.monotonic() - dropped, 4.99)
+                                self.assertEqual(read_socket(peer, 4), bytes.fromhex("04000004"))
+                                if mode == "stdin":
+                                    process.stdin.write(bytes(64))
+                                    process.stdin.flush()
+                                    self.assertEqual(read_socket(peer, 68), frame(2, bytes(64)))
+                            self.assertEqual(process.wait(timeout=3), 0, process.stderr.read())
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
 
     def test_softkey_init_and_fragmented_ping(self):
         nonce = b"peer\x00key"

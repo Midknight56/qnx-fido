@@ -1,0 +1,132 @@
+test_enrol_and_sign_fresh_challenges (__main__.BridgeTest.test_enrol_and_sign_fresh_challenges) ... ok
+test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) ...
+  test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) (mode='stdin') ... FAIL
+  test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) (mode='hidraw') ... FAIL
+  test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) (mode='softkey') ... FAIL
+test_missing_device (__main__.BridgeTest.test_missing_device) ... ok
+test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) ...
+  test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) (mode='stdin') ... FAIL
+  test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) (mode='hidraw') ... FAIL
+  test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) (mode='softkey') ... FAIL
+test_raw_report_id_fixture (__main__.BridgeTest.test_raw_report_id_fixture) ... ok
+test_softkey_init_and_fragmented_ping (__main__.BridgeTest.test_softkey_init_and_fragmented_ping) ... ok
+test_t0_stdin (__main__.BridgeTest.test_t0_stdin) ... ok
+
+======================================================================
+FAIL: test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) (mode='stdin')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 119, in test_idle_heartbeats
+    heartbeat = read_socket(peer, 4)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 37, in read_socket
+    part = peer.recv(size - len(data))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 121, in test_idle_heartbeats
+    self.fail("no heartbeat within 1.5 seconds")
+AssertionError: no heartbeat within 1.5 seconds
+
+======================================================================
+FAIL: test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) (mode='hidraw')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 119, in test_idle_heartbeats
+    heartbeat = read_socket(peer, 4)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 37, in read_socket
+    part = peer.recv(size - len(data))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 121, in test_idle_heartbeats
+    self.fail("no heartbeat within 1.5 seconds")
+AssertionError: no heartbeat within 1.5 seconds
+
+======================================================================
+FAIL: test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) (mode='softkey')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 119, in test_idle_heartbeats
+    heartbeat = read_socket(peer, 4)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 37, in read_socket
+    part = peer.recv(size - len(data))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 121, in test_idle_heartbeats
+    self.fail("no heartbeat within 1.5 seconds")
+AssertionError: no heartbeat within 1.5 seconds
+
+======================================================================
+FAIL: test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) (mode='stdin')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 150, in test_partial_frame_reconnect
+    peer, _ = server.accept()
+              ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 295, in accept
+    fd, addr = self._accept()
+               ^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 152, in test_partial_frame_reconnect
+    self.fail(f"no reconnect within 7 seconds (exit {process.poll()})")
+AssertionError: no reconnect within 7 seconds (exit None)
+
+======================================================================
+FAIL: test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) (mode='hidraw')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 150, in test_partial_frame_reconnect
+    peer, _ = server.accept()
+              ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 295, in accept
+    fd, addr = self._accept()
+               ^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 152, in test_partial_frame_reconnect
+    self.fail(f"no reconnect within 7 seconds (exit {process.poll()})")
+AssertionError: no reconnect within 7 seconds (exit 1)
+
+======================================================================
+FAIL: test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) (mode='softkey')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 150, in test_partial_frame_reconnect
+    peer, _ = server.accept()
+              ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 295, in accept
+    fd, addr = self._accept()
+               ^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-C2/host/hidlinkd/test_bridge.py", line 152, in test_partial_frame_reconnect
+    self.fail(f"no reconnect within 7 seconds (exit {process.poll()})")
+AssertionError: no reconnect within 7 seconds (exit 1)
+
+----------------------------------------------------------------------
+Ran 7 tests in 26.071s
+
+FAILED (failures=6)

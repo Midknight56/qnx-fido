@@ -17,6 +17,18 @@ build/host/hidlinkd "$port" --hidraw /dev/hidraw0
 build/host/hidlinkd "$port" < report.bin
 ```
 
+The bridge sends a heartbeat each second after the descriptor. Standard
+input sends one report and exits. If the connection drops during a frame,
+the bridge waits five seconds before it connects and sends a new descriptor.
+
+With the project built and a fresh guest running with the serial link,
+use these checks for idle registration and the original input path.
+
+```bash
+bash host/hidlinkd/test_idle_guest.sh "$machine"
+bash tests/target/t0_skeleton.sh "$machine"
+```
+
 The raw device must use the FIDO usage and two unnumbered 64 byte reports.
 The bridge adds report ID zero for writes. Reads contain the payload alone.
 The terminal fixture checks the byte convention. Physical key proof is pending.

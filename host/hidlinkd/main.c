@@ -11,7 +11,17 @@
 #include <stdlib.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
+
+enum bridge_result { BRIDGE_DONE, BRIDGE_ERROR, BRIDGE_RECONNECT };
+enum { HEARTBEAT_MS = 1000, RECONNECT_SECONDS = 5 };
+
+struct key_input {
+    /* Room for a wrong size or a numbered raw report. */
+    uint8_t bytes[HIDLINK_REPORT_BYTES + 1];
+    size_t used;
+};
 
 static int send_bytes(int fd, const uint8_t *data, size_t length)
 {
@@ -96,77 +106,129 @@ static ssize_t read_bytes(int fd, uint8_t *data, size_t length)
     return count;
 }
 
-static int bridge_reports(int link, int source, int raw)
+static int64_t monotonic_ms(void)
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (int64_t)now.tv_sec * 1000 + now.tv_nsec / 1000000;
+}
+
+static enum bridge_result bridge_reports(int link, int source, int raw, int one_report,
+                                         struct key_input *input)
 {
     struct pollfd peers[] = {{link, POLLIN, 0}, {source, POLLIN, 0}};
     uint8_t frame[HIDLINK_REPORT_BYTES + HIDLINK_OVERHEAD];
-    /* Room for a wrong size or a numbered raw report. */
-    uint8_t input[HIDLINK_REPORT_BYTES + 1];
-    size_t frame_used = 0, input_used = 0;
+    size_t frame_used = 0;
+    int64_t heartbeat_at = monotonic_ms() + HEARTBEAT_MS;
+
     while (1) {
-        if (poll(peers, 2, -1) < 0) {
+        if (input->used == HIDLINK_REPORT_BYTES) {
+            if (send_frame(link, HIDLINK_INPUT, input->bytes, input->used)) {
+                if (!one_report)
+                    input->used = 0;
+                return BRIDGE_RECONNECT;
+            }
+            input->used = 0;
+            if (one_report)
+                return BRIDGE_DONE;
+        }
+        int64_t remaining = heartbeat_at - monotonic_ms();
+        if (remaining <= 0) {
+            if (send_frame(link, HIDLINK_HEARTBEAT, NULL, 0))
+                return BRIDGE_RECONNECT;
+            heartbeat_at = monotonic_ms() + HEARTBEAT_MS;
+            remaining = HEARTBEAT_MS;
+        }
+        int ready = poll(peers, 2, (int)remaining);
+        if (ready < 0) {
             if (errno == EINTR)
                 continue;
             perror("wait for report");
-            return 1;
+            return BRIDGE_ERROR;
         }
+        if (ready == 0)
+            continue;
+
         if (peers[0].revents) {
             size_t limit = frame_used < HIDLINK_HEADER ? HIDLINK_HEADER : sizeof frame;
-            ssize_t count = read_bytes(link, frame + frame_used, limit - frame_used);
-            if (count < 0)
-                return 1;
+            ssize_t count = recv(link, frame + frame_used, limit - frame_used, 0);
+            if (count < 0) {
+                if (errno == EINTR)
+                    continue;
+                perror("read link");
+                return BRIDGE_RECONNECT;
+            }
             if (count == 0) {
                 if (frame_used)
-                    fputs("truncated link output frame\n", stderr);
-                return frame_used != 0;
+                    return BRIDGE_RECONNECT;
+                if (one_report)
+                    fputs("link closed before stdin report was sent\n", stderr);
+                return one_report ? BRIDGE_ERROR : BRIDGE_DONE;
             }
             frame_used += (size_t)count;
             if (frame_used == HIDLINK_HEADER &&
                 (frame[0] != HIDLINK_OUTPUT || frame[1] != 0 || frame[2] != HIDLINK_REPORT_BYTES)) {
                 fputs("invalid link output header\n", stderr);
-                return 1;
+                return BRIDGE_ERROR;
             }
             if (frame_used == sizeof frame) {
                 if (hidlink_xor(frame, sizeof frame) != 0) {
                     fputs("invalid link output check byte\n", stderr);
-                    return 1;
+                    return BRIDGE_ERROR;
                 }
-                if (send_to_key(source, raw, frame + HIDLINK_HEADER))
-                    return 1;
+                if (!one_report && send_to_key(source, raw, frame + HIDLINK_HEADER))
+                    return BRIDGE_ERROR;
                 frame_used = 0;
             }
         }
         if (peers[1].revents) {
-            size_t capacity = raw ? sizeof input : HIDLINK_REPORT_BYTES - input_used;
-            ssize_t count = read_bytes(source, input + input_used, capacity);
+            size_t capacity = raw ? sizeof input->bytes : HIDLINK_REPORT_BYTES - input->used;
+            ssize_t count = read_bytes(source, input->bytes + input->used, capacity);
             if (count < 0)
-                return 1;
+                return BRIDGE_ERROR;
             if (count == 0) {
-                fputs("key source closed\n", stderr);
-                return 1;
+                fputs(one_report ? "expected 64 report bytes on stdin\n" : "key source closed\n", stderr);
+                return BRIDGE_ERROR;
             }
             if (raw && count != HIDLINK_REPORT_BYTES) {
                 fputs("expected 64 bytes from unnumbered raw device\n", stderr);
-                return 1;
+                return BRIDGE_ERROR;
             }
-            input_used += (size_t)count;
-            if (input_used == HIDLINK_REPORT_BYTES) {
-                if (send_frame(link, HIDLINK_INPUT, input, input_used))
-                    return 1;
-                input_used = 0;
-            }
+            input->used += (size_t)count;
         }
     }
 }
 
-static int send_stdin_report(int link)
+static int run_bridge(long port, int source, int raw, int one_report)
 {
-    uint8_t data[HIDLINK_REPORT_BYTES];
-    if (fread(data, 1, sizeof data, stdin) != sizeof data) {
-        fputs("expected 64 report bytes on stdin\n", stderr);
-        return 1;
+    struct sockaddr_in peer = { .sin_family = AF_INET, .sin_port = htons((uint16_t)port),
+                                .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+    struct key_input input = {0};
+    for (;;) {
+        int link = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+        if (link < 0 || connect(link, (struct sockaddr *)&peer, sizeof peer) < 0) {
+            perror("open link");
+            if (link >= 0)
+                close(link);
+            return 1;
+        }
+
+        enum bridge_result result = BRIDGE_RECONNECT;
+        if (!send_frame(link, HIDLINK_DESCRIPTOR, hidlink_fido_descriptor, sizeof hidlink_fido_descriptor))
+            result = bridge_reports(link, source, raw, one_report, &input);
+        close(link);
+        if (result != BRIDGE_RECONNECT)
+            return result == BRIDGE_ERROR;
+
+        /* Let the receiver clear any partial frame before a new descriptor. */
+        struct timespec silence = { .tv_sec = RECONNECT_SECONDS };
+        while (nanosleep(&silence, &silence) < 0) {
+            if (errno == EINTR)
+                continue;
+            perror("wait before reconnect");
+            return 1;
+        }
     }
-    return send_frame(link, HIDLINK_INPUT, data, sizeof data);
 }
 
 int main(int argc, char **argv)
@@ -198,17 +260,8 @@ int main(int argc, char **argv)
             return 1;
     }
 
-    int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    struct sockaddr_in peer = { .sin_family = AF_INET, .sin_port = htons((uint16_t)port),
-                                .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
-    int rc = 1;
-    if (fd < 0 || connect(fd, (struct sockaddr *)&peer, sizeof peer) < 0) {
-        perror("open link");
-    } else if (!send_frame(fd, HIDLINK_DESCRIPTOR, hidlink_fido_descriptor, sizeof hidlink_fido_descriptor)) {
-        rc = source < 0 ? send_stdin_report(fd) : bridge_reports(fd, source, raw);
-    }
-    if (fd >= 0)
-        close(fd);
+    int one_report = source < 0;
+    int rc = run_bridge(port, one_report ? STDIN_FILENO : source, raw, one_report);
     if (source >= 0)
         close(source);
     if (child > 0) {
