@@ -1,0 +1,15 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+Software key is attached
+PASS T5: enrolled one key. Credential belongs to root.
+PASS T5: fresh unlock verified. Stored counter rose to 1.
+PASS T5: different key refused. Credential and session unchanged.
+PASS T5: wrong public key refused. Credential and session unchanged.
+PASS T5: withheld answer refused. Credential and session unchanged.
+PASS T5: prior answer with a higher counter refused. Credential and session unchanged.
+PASS T5: signed counter equal to the stored counter refused. Credential and session unchanged.
+PASS T5: signed answer without touch refused. Credential and session unchanged.
+PASS T5: credential update failure refused. Credential and session unchanged.
+PASS T5: same key verified again and replaced a partial write. Stored counter rose to 7.
+PASS T5: all local verification checks
