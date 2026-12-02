@@ -1,0 +1,7 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+PASS T3 baseline: device path is absent
+T3 open /dev/fido/0: No such file or directory
+FAIL T3: device path is missing
+T3 baseline exit: 1
