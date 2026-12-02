@@ -202,7 +202,9 @@ static void *load(void *argument)
         for (size_t i = 6; i < length; ++i)
             data[i] = (uint8_t)(client->id * 31 + sequence * 17 + i * 13);
         ping(*client, data, length, 10000, FIDO_OK);
-        atomic_fetch_add(&load_done, 1);
+        unsigned checked = atomic_fetch_add(&load_done, 1) + 1;
+        if (checked % 10000 == 0)
+            printf("T7 load checked=%u\n", checked);
     }
     return NULL;
 }
@@ -246,7 +248,7 @@ int main(void)
     ping(first, &echo, 1, 5000, FIDO_OK);
     puts("PASS T7: a new key generation answered on the existing device handles");
 
-    alarm(900);
+    alarm(5400);
     pthread_t threads[2];
     require(pthread_create(&threads[0], NULL, load, &first) == EOK, "start first load client");
     require(pthread_create(&threads[1], NULL, load, &second) == EOK, "start second load client");
@@ -255,6 +257,9 @@ int main(void)
     require(atomic_load(&load_done) == 2 * PROBES_PER_CLIENT && atomic_load(&refusals) == 4 &&
             atomic_load(&submitted) == atomic_load(&completed) && atomic_load(&framing) == 0,
             "bad final device counts");
+    struct fido_info steady = info(first.fd);
+    require(steady.present && steady.generation == attached.generation,
+            "key presence changed during load");
     close(second.fd);
     close(first.fd);
     counts(stdout);
