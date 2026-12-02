@@ -1,0 +1,12 @@
+test_init_echoes_nonce_and_allocates_channel (__main__.SoftKeyTest.test_init_echoes_nonce_and_allocates_channel) ... INIT request: ffffffff860008001122334455667700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+INIT answer:  ffffffff860011001122334455667700000001020001000800000000000000000000000000000000000000000000000000000000000000000000000000000000
+PASS INIT: nonce 0011223344556677 matches, channel 0x00000001
+ok
+test_ping_echoes_1024_bytes (__main__.SoftKeyTest.test_ping_echoes_1024_bytes) ... PASS PING: 1024 bytes match across 18 packets in each direction
+ok
+test_ping_rejects_wrong_sequence_and_recovers (__main__.SoftKeyTest.test_ping_rejects_wrong_sequence_and_recovers) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
