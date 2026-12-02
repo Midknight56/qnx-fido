@@ -6,4 +6,4 @@
 | C2 output reports reach the module | running (l3-sol-a) | |
 | C3 software key answers INIT on the host | PASS, 2 Dec | Our own Python key (`probes/C3/softkey.py`): INIT nonce echoed, channel 0x00000001; PING 1,024 bytes over 18 packets. [C3.md](first-checks/C3.md) |
 | C4 libfido2 and libcbor build with qcc | running (l3-sol-c) | |
-| C5 image enforces security policies | queued | |
+| C5 image enforces security policies | running (l3-sol-b) | |
