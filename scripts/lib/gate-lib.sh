@@ -4,6 +4,7 @@
 #   gate_case T1 "what it checks" <command...>   # PASS if the command exits 0; its last output line is the number
 #   gate_todo T5 "what it will check"            # planned, not built yet: counts as RED
 #   gate_end                                     # prints the table, writes evidence/gate-<time>.md, exits 1 if any RED
+PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools:$PATH"; export PATH  # repo copy of qvm first
 GATE_ROWS=(); GATE_RED=0; GATE_NAME=""
 gate_begin() { GATE_NAME=$1; GATE_T0=$(date +%s); GATE_ROWS=(); GATE_RED=0; }
 gate_case() {

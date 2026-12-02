@@ -9,3 +9,4 @@ Makefile text eol=lf
 *.patch text eol=lf
 *.cmake text eol=lf
 *.policy text eol=lf
+tools/qvm text eol=lf

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copyright 2026 Adrian Ferguson
 # SPDX-License-Identifier: Apache-2.0
+PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools:$PATH"; export PATH  # repo copy of qvm first
 set -eo pipefail
 package=$(cd "$(dirname "$0")" && pwd -P)
 repo=$(cd "$package/../.." && pwd -P)

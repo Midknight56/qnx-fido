@@ -9,6 +9,9 @@ import subprocess
 import sys
 import threading
 import time
+import os
+from pathlib import Path
+os.environ["PATH"] = str(Path(__file__).resolve().parents[3] / "tools") + os.pathsep + os.environ.get("PATH", "")  # PATH_TOOLS: repo copy of qvm first
 
 
 MODULE = "/tmp/devh-link-t2.so"

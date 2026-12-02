@@ -26,7 +26,7 @@ The script copies the module and programs into a guest test folder. It starts th
 
 The script stops the first key and waits for its removal. It starts another software key and enrols that key in a separate store. It then tries the original store with this key. Look for `Refused: key did not answer` and a refusal with exit 1. The script stops the bridge and guest before it exits.
 
-For a test lab that already has the named machine runner, set `QVM_MACHINE` to a free name before the same command. This uses the stock QEMU binary, a fresh disk overlay and a second serial port. The lab runner picks the ports.
+To use the project machine runner (see Test machines below) instead, set `QVM_MACHINE` to a free name before the same command. This uses the stock QEMU binary, a fresh disk overlay and a second serial port. The lab runner picks the ports.
 
 ```bash
 QVM_MACHINE=keygate-judge bash evidence/7-I/judge-path.sh
@@ -36,4 +36,31 @@ The [saved run](evidence/7-I/judge-path.txt) shows the commands and results.
 
 ## Run the project checks
 
-With a fresh named guest and the second serial port enabled, run `bash scripts/gate.sh "$machine"`. See the [gate](scripts/gate.sh) for the checks and their inputs.
+Build first, then run the gate with a name for its machines. It starts a fresh test machine for each guest check and stops it after. See the [gate](scripts/gate.sh) for the checks.
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+bash scripts/build.sh
+bash scripts/gate.sh keygate
+```
+
+## Test machines
+
+The project checks start named QNX test machines with [tools/qvm](tools/qvm). It is part of this project, so a fresh clone needs nothing else. Scripts call this copy, not one installed on the system. It needs no root and no systemd. It uses KVM when it can and runs without it when it cannot.
+
+Install these packages.
+
+```bash
+sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil
+```
+
+Set `QVM_IMG` to the quick start image output folder. That folder holds `ifs.bin` and `disk-qemu`. The default is `~/qsti/qemu/output`.
+
+```bash
+export QVM_IMG=~/qsti/qemu/output
+tools/qvm up demo --serial-link
+tools/qvm list
+tools/qvm down demo
+```
+
+Machine files go to `~/qvm`. Set `QVM_STATE` to use another folder.

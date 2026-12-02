@@ -2,6 +2,7 @@
 # Copyright 2026 Adrian Ferguson
 # SPDX-License-Identifier: Apache-2.0
 # Entry gate. Each guest row runs on its own fresh machine, started here and stopped after the row.
+PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools:$PATH"; export PATH  # repo copy of qvm first
 set -u
 cd "$(dirname "$0")/.." || exit 1
 base=${1:-${QVM_MACHINE:-}}

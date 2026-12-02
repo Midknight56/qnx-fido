@@ -13,6 +13,8 @@ import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "host/hidlinkd"))
 from softkey import SoftKey, reports
+import os
+os.environ["PATH"] = str(Path(__file__).resolve().parents[3] / "tools") + os.pathsep + os.environ.get("PATH", "")  # PATH_TOOLS: repo copy of qvm first
 
 
 DESCRIPTOR = bytes.fromhex("06d0f10901a1010920150026ff00750895408102092195409102c0")
