@@ -51,7 +51,12 @@ else
     echo '| T3 | Channel allocation and 1024 byte echo | FAIL |'
     red=1
 fi
-gate_todo T4 'Key version info through the port'
+if [[ -n $machine ]] && bash src/libfido2-qnx/build.sh >&2 && bash src/libfido2-qnx/t4.sh "$machine" >&2; then
+    echo '| T4 | Key version info through the port | PASS |'
+else
+    echo '| T4 | Key version info through the port | FAIL |'
+    red=1
+fi
 gate_todo T5 'Local unlock and refusal cases'
 gate_todo T6 'Rights before, during and after a session'
 gate_todo T7 '100000 transactions, removal and lost replies'
