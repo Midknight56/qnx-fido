@@ -1,0 +1,27 @@
+PASS T7: verifier refused touch and kept the saved credential
+PASS T7: verifier refused counter and kept the saved credential
+PASS T7: verifier refused key did not answer and kept the saved credential
+PASS T7: verifier refused signature and kept the saved credential
+T7 verifier submitted=7 completed=7 expected_refusals=4 outstanding=0
+PASS T7: silent key gave a timeout and the same channel recovered
+T7 HOLD
+T7 RELEASE
+PASS T7: both clients resolved after one waited in the queue
+T7 REMOVE
+PASS T7: removal ended the active request and refused a new one
+T7 REMOVED
+PASS T7: a new key generation answered on the existing device handles
+T7 load checked=10000
+T7 load checked=20000
+T7 load checked=30000
+T7 load checked=40000
+T7 load checked=50000
+T7 load checked=60000
+T7 load checked=70000
+T7 load checked=80000
+T7 load checked=90000
+T7 load checked=100000
+T7 device submitted=100012 completed=100012 expected_refusals=4 framing_errors=0 outstanding=0 load=100000
+T7 key fixture client_1=50000 client_2=50000
+PASS T7: 100000 load transactions, 8 expected refusals, 0 framing errors, 0 outstanding
+T7 exit 0
