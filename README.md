@@ -1,12 +1,14 @@
-# Judging criteria at a glance
+# Keygate
 
-**Technological Implementation.** Keygate uses the QNX HID driver kit to register a FIDO security key and expose it at `/dev/fido/0`. The driver assembles key messages across multiple reports. See the [registration module](src/devh-link/link_module.c), [device driver](src/fido-hid/qnx/fido_hid.c) and [packet code](src/fido-hid/core/ctaphid.c).
+## Judging criteria at a glance
 
-**Design.** Enrol a key once. Each unlock asks for a fresh signed answer, checks touch and saves the new counter before accepting it. See [enrolment and verification](src/keygate/keygate.c) and the [local verification results](evidence/7-F/t5-after.txt).
+**Technological Implementation.** Keygate uses the QNX HID driver kit to register a FIDO security key and expose it at `/dev/fido/0`. The driver assembles key messages across multiple reports. 100000 transactions passed with 0 framing errors. Check it: the [registration module](src/devh-link/link_module.c), [device driver](src/fido-hid/qnx/fido_hid.c) and [packet code](src/fido-hid/core/ctaphid.c).
 
-**Potential Impact.** A technician can prove they hold the enrolled key on the machine itself. This gives a service app a way to move away from shared passwords. See the [local verification flow](src/keygate/README.md) and the [different key refusal](evidence/7-I/judge-path.txt).
+**Design.** Enrol a key once. Each unlock asks for a fresh signed answer, checks touch and saves the new counter before accepting it. A prior answer, a repeated counter and an answer without touch are all refused. Check it: [enrolment and verification](src/keygate/keygate.c) and the [local verification results](evidence/7-F/t5-after.txt).
 
-**Innovation & AI Creativity.** The bridge carries the same security key reports from a software key or a raw host device. A judge can try the full key check with no physical key. See the [bridge](host/hidlinkd/main.c), the [software key](host/hidlinkd/softkey.py) and the [build guide](BUILD.md).
+**Potential Impact.** A technician can prove they hold the enrolled key on the machine itself. This gives a service app a way to move away from shared passwords. A timed session gives the service tool its rights, and 14 audit rows match every attempt. Check it: the [local verification flow](src/keygate/README.md) and the [different key refusal](evidence/7-I/judge-path.txt).
+
+**Innovation & AI Creativity.** The bridge carries the same security key reports from a software key or a raw host device. A judge can try the full key check with no physical key. All 10 gate rows pass on fresh machines. Check it: the [bridge](host/hidlinkd/main.c), the [software key](host/hidlinkd/softkey.py) and the [build guide](BUILD.md).
 
 ## In short
 
@@ -30,15 +32,14 @@ bash evidence/7-I/judge-path.sh
 | The driver handles queueing, cancel and key removal. | [T3](evidence/7-D/t3-after.txt) |
 | The library reads the key version through the device. | [T4](evidence/7-E/t4-after.txt) |
 | The verifier refuses a prior answer, a repeated counter and an answer without touch. | [T5](evidence/7-F/t5-after.txt) |
+| The service tool can set the clock only inside a verified session. Rights end when the time ends. 14 audit rows match the attempts. | [T6](evidence/7-G/t6-after.txt) |
+| Two clients sent 100000 requests with 0 framing errors and 0 left waiting. A silent key, removal and reconnection end with a clear status. | [T7](evidence/7-H/t7-after.txt) |
+| All 10 rows on fresh machines. | [Entry gate](evidence/gate/gate-2026-12-02.md) |
 
 Find the full [design](DESIGN.md) and the [module codelab](codelab/log-in-to-a-qnx-device-with-a-security-key/log-in-to-a-qnx-device-with-a-security-key.md).
 
 ## Limits
 
 The judge path uses a software key with touch represented by its test state. The rig needs no USB setup. A physical key and a board still need testing. This demo ends when the verifier accepts or refuses the key.
-
-Timed service access: the service tool cannot set the clock while locked, can after the key check, and cannot again when the session time ends. Every attempt is in the audit log. See [T6](evidence/7-G/t6-after.txt).
-
-Faults and load: two clients sent 100000 requests with 0 framing errors and 0 requests left waiting. Refused answers, a silent key, removal during a request and reconnection all end with a clear status. See [T7](evidence/7-H/t7-after.txt).
 
 The project uses the [Apache 2.0 licence](LICENSE). The fetched libraries keep their own licences. See the [notices](NOTICE).
