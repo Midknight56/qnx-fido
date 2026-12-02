@@ -1,0 +1,10 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+Device has no key
+Open /dev/fido/0: FIDO_ERR_INTERNAL
+PASS T4: library rejected the missing key
+Software key is attached
+Open /dev/fido/0: FIDO_ERR_INTERNAL
+FAIL T4: library could not query the attached key
+T4 exit: 1
