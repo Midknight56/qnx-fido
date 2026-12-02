@@ -35,18 +35,29 @@ cleanup() {
         wait "$bridge" 2>/dev/null || true
     fi
     if ((started)); then
-        qvm sudo "$machine" slay -f "$driver" || rc=1
+        qvm sudo "$machine" slay -f "$driver" || true
+        if ! qvm sudo "$machine" "test ! -e /dev/fido/0"; then
+            echo "FAIL T5: test driver left its device path registered" >&2
+            rc=1
+        fi
     fi
     if ((mounted)); then
-        qvm sudo "$machine" umount "/dev/io-hid/$module" || rc=1
+        if ! qvm sudo "$machine" umount "/dev/io-hid/$module"; then
+            echo "FAIL T5: test module cleanup" >&2
+            rc=1
+        fi
     fi
     if ((created)); then
+        qvm sudo "$machine" "test ! -d $store/credential.next || rmdir $store/credential.next" || rc=1
         qvm sudo "$machine" "rm -f $guest/$module $guest/$driver $guest/driver.log \
             $command $guest/presence $guest/session $guest/session.saved \
-            $guest/credential.saved $store/credential $store/credential.lock && \
+            $guest/credential.saved $store/credential $store/credential.lock $store/credential.next && \
             rmdir $store $guest" || rc=1
     fi
     rm -rf -- "$scratch"
+    if ((rc == 0)); then
+        echo "PASS T5: all local verification checks"
+    fi
     exit "$rc"
 }
 trap cleanup EXIT
@@ -99,7 +110,7 @@ grant() {
     local line
     line=$(cat "$guest_stdout")
     [[ $line =~ ^VERIFIED\ ([0-9a-f]{64})$ ]] || fail "invalid verifier handoff"
-    qvm sudo "$machine" "printf '%s\n' '$line' > $guest/session"
+    qvm sudo "$machine" "echo $line > $guest/session"
 }
 
 expect_refusal() {
@@ -141,15 +152,15 @@ expect_refusal "signed counter equal to the stored counter" "Refused: counter" v
 set_mode no_touch
 expect_refusal "signed answer without touch" "Refused: touch" verify
 
-verify_limited() {
-    qvm sudo "$machine" "ulimit -f 0 && trap '' XFSZ && exec $command verify $store" \
-        > "$guest_stdout" 2> "$guest_stderr"
-}
 set_mode normal
-expect_refusal "credential write failure" "Refused: could not save credential" verify_limited
+qvm sudo "$machine" mkdir -m 0700 "$store/credential.next"
+expect_refusal "credential update failure" "Refused: could not save credential" verify
+qvm sudo "$machine" rmdir "$store/credential.next"
+qvm sudo "$machine" "echo partial > $store/credential.next"
 
 verify || { cat "$guest_stderr" >&2; fail "unlock after refusals"; }
 grant
 counter_is 7
 qvm sudo "$machine" cmp "$guest/session" "$guest/session.saved"
-echo "PASS T5: same key verified again after refusals. Stored counter rose to 7."
+qvm sudo "$machine" "test ! -e $store/credential.next"
+echo "PASS T5: same key verified again and replaced a partial write. Stored counter rose to 7."
