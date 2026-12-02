@@ -1,0 +1,3 @@
+keep: clock_settime accepted
+drop: clock_settime refused (EPERM)
+PASS C5 clock ability

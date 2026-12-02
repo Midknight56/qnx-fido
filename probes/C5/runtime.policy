@@ -1,0 +1,2 @@
+type c5_runtime_t;
+allow_attach c5_runtime_t /dev/c5_runtime_probe;

@@ -1,0 +1,3 @@
+keep: clock_settime accepted
+drop: clock_settime accepted
+FAIL drop: expected exit 1 and "drop: clock_settime refused (EPERM)", got exit 0
