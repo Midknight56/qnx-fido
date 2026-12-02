@@ -39,6 +39,6 @@ The judge path uses a software key with touch represented by its test state. The
 
 Timed service access: the service tool cannot set the clock while locked, can after the key check, and cannot again when the session time ends. Every attempt is in the audit log. See [T6](evidence/7-G/t6-after.txt).
 
-T7, faults and load, is planned. <!-- Lane lead. Add the verified fault and load result here. -->
+Faults and load: two clients sent 100000 requests with 0 framing errors and 0 requests left waiting. Refused answers, a silent key, removal during a request and reconnection all end with a clear status. See [T7](evidence/7-H/t7-after.txt).
 
 The project uses the [Apache 2.0 licence](LICENSE). The fetched libraries keep their own licences. See the [notices](NOTICE).

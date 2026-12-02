@@ -69,5 +69,10 @@ else
     echo '| T6 | Rights before, during and after a session | FAIL |'
     red=1
 fi
-gate_todo T7 '100000 transactions, removal and lost replies'
+if [[ -n $machine ]] && bash tests/target/t7.sh "$machine" >&2; then
+    echo '| T7 | 100000 transactions, removal and lost replies | PASS |'
+else
+    echo '| T7 | 100000 transactions, removal and lost replies | FAIL |'
+    red=1
+fi
 exit "$red"
