@@ -1,0 +1,51 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -80,6 +80,8 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
+ elseif(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD" OR
+     CMAKE_SYSTEM_NAME STREQUAL "MidnightBSD")
+ 	list(APPEND FIDO_SOURCES hid_freebsd.c hid_unix.c)
++elseif(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++	list(APPEND FIDO_SOURCES hid_qnx.c)
+ else()
+ 	message(FATAL_ERROR "please define a hid backend for your platform")
+ endif()
+diff --git a/src/extern.h b/src/extern.h
+--- a/src/extern.h
++++ b/src/extern.h
+@@ -126,6 +126,10 @@ int fido_hid_unix_wait(int, int, const fido_sigset_t *);
+ int fido_hid_set_sigmask(void *, const fido_sigset_t *);
+ size_t fido_hid_report_in_len(void *);
+ size_t fido_hid_report_out_len(void *);
++#ifdef __QNXNTO__
++int fido_qnx_tx(fido_dev_t *, uint8_t, const void *, size_t, int *);
++int fido_qnx_rx(fido_dev_t *, uint8_t, void *, size_t);
++#endif
+ 
+ /* nfc i/o */
+ bool fido_is_nfc(const char *);
+diff --git a/src/io.c b/src/io.c
+--- a/src/io.c
++++ b/src/io.c
+@@ -155,6 +155,10 @@ fido_tx(fido_dev_t *d, uint8_t cmd, const void *buf, size_t count, int *ms)
+ 
+ 	if (d->transport.tx != NULL)
+ 		return (transport_tx(d, cmd, buf, count, ms));
++#ifdef __QNXNTO__
++	if (!d->io_own && d->io.open == fido_hid_open)
++		return (fido_qnx_tx(d, cmd, buf, count, ms));
++#endif
+ 	if (d->io_handle == NULL || d->io.write == NULL || count > UINT16_MAX) {
+ 		fido_log_debug("%s: invalid argument", __func__);
+ 		return (-1);
+@@ -309,6 +313,10 @@ fido_rx(fido_dev_t *d, uint8_t cmd, void *buf, size_t count, int *ms)
+ 
+ 	if (d->transport.rx != NULL)
+ 		return (transport_rx(d, cmd, buf, count, ms));
++#ifdef __QNXNTO__
++	if (!d->io_own && d->io.open == fido_hid_open)
++		return (fido_qnx_rx(d, cmd, buf, count));
++#endif
+ 	if (d->io_handle == NULL || d->io.read == NULL || count > UINT16_MAX) {
+ 		fido_log_debug("%s: invalid argument", __func__);
+ 		return (-1);
