@@ -1,0 +1,20 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+PASS T3 baseline: device path is absent
+T3 WAITING
+PASS T3: presence, usage, INIT nonce and channel
+PASS T3: 1024 byte echo
+PASS T3: key error preserved
+T3 RELEASE HELD
+PASS T3: single active request, queue, queued cancel and queued deadline
+PASS T3: active cancel by the owner
+PASS T3: late reply discarded before the next request on the same channel
+PASS T3: cancelled an active key command
+PASS T3: cancel report reached the key
+PASS T3: active deadline despite progress
+PASS T3: fragment deadline
+T3 REMOVE
+PASS T3: removal ended active and queued requests
+PASS T3: reinsertion reports a fresh generation and can exchange reports
+T3 exit: 0
