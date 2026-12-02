@@ -1,78 +1,69 @@
 #!/usr/bin/env bash
 # Copyright 2026 Adrian Ferguson
 # SPDX-License-Identifier: Apache-2.0
+# Entry gate. Each guest row runs on its own fresh machine, started here and stopped after the row.
 set -u
 cd "$(dirname "$0")/.." || exit 1
-# T0 runs live. A planned row must keep the entry gate red.
-machine=${1:-${QVM_MACHINE:-}}
+base=${1:-${QVM_MACHINE:-}}
 red=0
 echo '| Test | Check | Result |'
 echo '| --- | --- | --- |'
-if [[ -z $machine ]]; then
-    echo '| T0 | 64 bytes from host to guest client | FAIL (machine name required) |'
-    red=1
-elif bash tests/target/t0_skeleton.sh "$machine" >&2; then
-    echo '| T0 | 64 bytes from host to guest client | PASS |'
-else
-    echo '| T0 | 64 bytes from host to guest client | FAIL |'
-    red=1
-fi
-gate_todo() {
-    printf '| %s | %s | RED (planned) |\n' "$1" "$2"
-    red=1
+
+row() { # row ID CHECK COMMAND...
+    local id=$1 check=$2; shift 2
+    if "$@" >&2; then
+        echo "| $id | $check | PASS |"
+    else
+        echo "| $id | $check | FAIL |"
+        red=1
+    fi
 }
-if bash src/fido-hid/core/test_ctaphid.sh >&2; then
-    echo '| T1 | Host framing and channels | PASS |'
-else
-    echo '| T1 | Host framing and channels | FAIL |'
-    red=1
-fi
-if bash host/hidlinkd/test.sh >&2; then
-    echo '| BR | Host bridge answers INIT and PING with the software key | PASS |'
-else
-    echo '| BR | Host bridge answers INIT and PING with the software key | FAIL |'
-    red=1
-fi
-if [[ -n $machine ]] && bash src/devh-link/tests/t2.sh "$machine" >&2; then
-    echo '| T2 | 10000 report exchanges | PASS |'
-else
-    echo '| T2 | 10000 report exchanges | FAIL |'
-    red=1
-fi
-if [[ -n $machine ]] && bash host/hidlinkd/test_idle_guest.sh "$machine" >&2; then
-    echo '| IDLE | Software key stays registered for 30 idle seconds | PASS |'
-else
-    echo '| IDLE | Software key stays registered for 30 idle seconds | FAIL |'
-    red=1
-fi
-if [[ -n $machine ]] && bash src/fido-hid/qnx/t3.sh "$machine" >&2; then
-    echo '| T3 | Channel allocation and 1024 byte echo | PASS |'
-else
-    echo '| T3 | Channel allocation and 1024 byte echo | FAIL |'
-    red=1
-fi
-if [[ -n $machine ]] && bash src/libfido2-qnx/build.sh >&2 && bash src/libfido2-qnx/t4.sh "$machine" >&2; then
-    echo '| T4 | Key version info through the port | PASS |'
-else
-    echo '| T4 | Key version info through the port | FAIL |'
-    red=1
-fi
-if [[ -n $machine ]] && bash src/keygate/t5.sh "$machine" >&2; then
-    echo '| T5 | Local unlock and refusal cases | PASS |'
-else
-    echo '| T5 | Local unlock and refusal cases | FAIL |'
-    red=1
-fi
-if [[ -n $machine ]] && bash src/session/t6.sh "$machine-t6" >&2; then
-    echo '| T6 | Rights before, during and after a session | PASS |'
-else
-    echo '| T6 | Rights before, during and after a session | FAIL |'
-    red=1
-fi
-if [[ -n $machine ]] && bash tests/target/t7.sh "$machine" >&2; then
-    echo '| T7 | 100000 transactions, removal and lost replies | PASS |'
-else
-    echo '| T7 | 100000 transactions, removal and lost replies | FAIL |'
-    red=1
-fi
+
+fresh_up() { # fresh_up NAME: a new machine with the serial link; waits for a free slot, never raises the limit
+    local name=$1 log
+    log=$(mktemp)
+    qvm down "$name" >/dev/null 2>&1 || :
+    for attempt in $(seq 1 30); do
+        if qvm up "$name" --serial-link >"$log" 2>&1; then rm -f "$log"; return 0; fi
+        if grep -q 'limit reached' "$log"; then
+            echo "Machine pool is full. Waiting for a free slot." >&2
+            sleep 60
+        else
+            tail -3 "$log" >&2
+            qvm down "$name" >/dev/null 2>&1 || :
+            sleep 10
+        fi
+    done
+    rm -f "$log"
+    return 1
+}
+
+guest_row() { # guest_row ID CHECK SCRIPT: SCRIPT gets the fresh machine name as its only argument
+    local id=$1 check=$2 script=$3 name
+    if [[ -z $base ]]; then
+        echo "| $id | $check | FAIL (machine name required) |"
+        red=1
+        return
+    fi
+    name="$base-$(tr '[:upper:]' '[:lower:]' <<<"$id")"
+    if fresh_up "$name"; then
+        row "$id" "$check" bash "$script" "$name"
+        qvm down "$name" >/dev/null 2>&1 || :
+    else
+        echo "| $id | $check | FAIL (no machine) |"
+        red=1
+    fi
+}
+
+guest_row T0 '64 bytes from host to guest client' tests/target/t0_skeleton.sh
+row T1 'Host framing and channels' bash src/fido-hid/core/test_ctaphid.sh
+row BR 'Host bridge answers INIT and PING with the software key' bash host/hidlinkd/test.sh
+guest_row T2 '10000 report exchanges' src/devh-link/tests/t2.sh
+guest_row IDLE 'Software key stays registered for 30 idle seconds' host/hidlinkd/test_idle_guest.sh
+guest_row T3 'Channel allocation and 1024 byte echo' src/fido-hid/qnx/t3.sh
+bash src/libfido2-qnx/build.sh >&2 || red=1
+guest_row T4 'Key version info through the port' src/libfido2-qnx/t4.sh
+guest_row T5 'Local unlock and refusal cases' src/keygate/t5.sh
+guest_row T6 'Rights before, during and after a session' src/session/t6.sh
+guest_row T7 '100000 transactions, removal and lost replies' tests/target/t7.sh
 exit "$red"
