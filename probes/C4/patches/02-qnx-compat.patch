@@ -1,0 +1,29 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1c97a09..c9204aa 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -346,7 +346,8 @@ endif()
+ # Decide which keyword to use for thread-local storage.
+ if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR
+    CMAKE_C_COMPILER_ID STREQUAL "Clang" OR
+-   CMAKE_C_COMPILER_ID STREQUAL "AppleClang")
++   CMAKE_C_COMPILER_ID STREQUAL "AppleClang" OR
++   CMAKE_C_COMPILER_ID STREQUAL "QCC")
+ 	set(TLS "__thread")
+ elseif(WIN32)
+ 	set(TLS "__declspec(thread)")
+diff --git a/openbsd-compat/openbsd-compat.h b/openbsd-compat/openbsd-compat.h
+index 9f1ea3e..f2b198b 100644
+--- a/openbsd-compat/openbsd-compat.h
++++ b/openbsd-compat/openbsd-compat.h
+@@ -44,6 +44,10 @@ uint64_t htole64(uint64_t);
+ #include <sys/endian.h>
+ #endif
+ 
++#if defined(__QNX__) && !defined(HAVE_ENDIAN_H)
++#include <netinet/in.h>
++#endif
++
+ #include <stdlib.h>
+ #include <string.h>
+ 
