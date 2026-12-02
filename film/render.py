@@ -46,7 +46,7 @@ def font(kind, size):
 def layout(index):
     image = Image.new("RGB", SIZE, BG)
     draw = ImageDraw.Draw(image)
-    draw.text((52, 30), "QNX KEYGATE", fill=MINT, font=font("-Bold", 21))
+    draw.text((52, 30), "KEYGATE", fill=MINT, font=font("-Bold", 21))
     draw.text((50, 60), TITLES[index], fill=TEXT, font=font("-Bold", 46))
     if index < 5:
         draw.line((52, 970, 1868, 970), fill=EDGE, width=2)

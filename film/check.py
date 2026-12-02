@@ -38,7 +38,7 @@ AUDIT_EVENTS = (
 SIDE_COUNTS = (0, 1, 3, 4, 5, 6, 7, 8)
 AUDIT_RESULT = re.compile(r"\b(?:refused(?:[_ ](?:locked|expired))?|allowed|opened|expired)\b")
 BANNED = re.compile(
-    r"\b(?:qemu|libfido2|yubi\w*|solo\w*|nitro\w*|google|feitian|simulated|"
+    r"\b(?:qnx\s+keygate|qemu|libfido2|yubi\w*|solo\w*|nitro\w*|google|feitian|simulated|"
     r"test(?:\s+rig|\w*)?|fake|virtual|sample|software\s+key|softkey|dummy|mock|emulated|t7)\b",
     re.I,
 )

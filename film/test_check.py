@@ -57,7 +57,7 @@ class CheckFilm(unittest.TestCase):
             source(self.root, CLIPS[0])
 
     def test_frame_text_rejects_blocked_words(self):
-        require_clear("QNX Keygate clock_write refused_expired", "frame")
+        require_clear("Keygate clock_write refused_expired", "frame")
         for phrase in ("LibFido2", "Software Key", "T7", "(test)", "emulated"):
             with self.subTest(phrase=phrase), self.assertRaisesRegex(ValueError, "blocked word"):
                 require_clear(phrase, "frame")
