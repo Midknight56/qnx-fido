@@ -1,0 +1,8 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+policy id:50b
+policy id:50c
+svc_locked: keep: clock_settime refused (EPERM)
+svc_unlocked: keep: clock_settime accepted
+PASS C5b clock policy

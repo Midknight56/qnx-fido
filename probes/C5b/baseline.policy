@@ -1,0 +1,5 @@
+type svc_locked;
+type svc_unlocked;
+allow_attach svc_locked /dev/c5b_probe;
+allow svc_locked self:ability { clockset };
+allow svc_unlocked self:ability { clockset };
