@@ -1,0 +1,32 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+WAITING
+READY 1
+PASS T2: device 1 exchanged 10000 reports with every byte matched
+PASS T2: idle lease stayed live with heartbeats
+REMOVED 1
+READY 2
+PASS T2: device 2 exchanged 1 reports with every byte matched
+REMOVED 2
+PASS T2: link loss cleared a partial report and woke the client
+READY 3
+REMOVED 3
+PASS T2: rejected bad check byte
+READY 4
+REMOVED 4
+PASS T2: rejected report over bounds
+READY 5
+REMOVED 5
+PASS T2: rejected report shorter than descriptor
+READY 6
+REMOVED 6
+PASS T2: rejected wrong direction
+READY 7
+PASS T2: device 7 exchanged 1 reports with every byte matched
+REMOVED 7
+READY 8
+PASS T2: device 8 exchanged 1 reports with every byte matched
+REMOVED 8
+PASS T2: guest checked every input byte and woke on each removal
+PASS T2: fresh connections registered again after link loss and unmount
