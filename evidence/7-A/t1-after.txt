@@ -1,0 +1,7 @@
+PASS INIT. Nonce matches. Channel 1 allocated.
+PASS PING. All 1024 bytes match over 18 packets each way.
+PASS Lengths and padding. Maximum 7609 bytes through sequence 127.
+PASS Interleaved channels and retry after a bad sequence.
+PASS Keep alive, cancel, key errors and local reset.
+PASS Transaction and fragment timeouts with a supplied clock. Retry works.
+Exit 0
