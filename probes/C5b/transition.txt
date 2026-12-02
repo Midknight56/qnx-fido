@@ -1,0 +1,2 @@
+transition: svc_locked to svc_unlocked: secpol_transition_type refused (EPERM), still svc_locked
+PASS C5b transition guard
