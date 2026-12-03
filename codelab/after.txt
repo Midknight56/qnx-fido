@@ -1,3 +1,4 @@
+Codelab guest check on commit 076056f, started 18:05:46Z: bash codelab/check.sh --guest qnx-fido-g1-1
 PASS: Module entry.
 PASS: Device attach.
 PASS: Report path.
@@ -10,3 +11,4 @@ PASS: Reader module loaded.
 PASS: Software key attached.
 PASS: Software key replied with version 0.1.0.
 PASS: Fresh guest stopped.
+exit 0
