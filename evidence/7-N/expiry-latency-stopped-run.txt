@@ -1,0 +1,7 @@
+Software key is attached
+Requirement: all 20 sessions end, and in every run the service tool is gone within 100 ms of the deadline (worst case, not a percentile).
+Limit set in commit 5220200.
+Measured by Keygate's own session launcher on a QEMU guest: monotonic clock from the deadline to the launcher waking, and to the service tool group being killed and reaped.
+Run 01: tool gone 1.841 ms after the deadline, launcher woke 1.125 ms after it, active guests 7.
+Run 02: tool gone 2.560 ms after the deadline, launcher woke 1.269 ms after it, active guests 7.
+Run 03: tool gone 1.848 ms after the deadline, launcher woke 1.145 ms after it, active guests 6.

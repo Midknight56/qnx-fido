@@ -20,7 +20,12 @@ LAUNCH = (f"(sleep {SESSION_SECONDS + 4}; printf \"quit\\n\") | on -S /opt/keyga
           f"-T svc_launcher /opt/keygate/bin/session-launcher open {SESSION_SECONDS}")
 
 
-def active_guests(listing):
+def active_guests():
+    """Count the active guests on the PC, or return "unknown" if the list is slow. Not part of the timing."""
+    try:
+        listing = subprocess.check_output(["tools/qvm", "list"], text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
     return sum(row.split()[1:2] == ["active"] for row in listing.splitlines())
 
 
@@ -39,9 +44,10 @@ def parse(lines, run):
 
 
 def commit():
-    out = subprocess.run(["git", "log", "-1", "--format=%h", "--", "tests/target/t9_expiry.py"],
-                         capture_output=True, text=True)
-    return out.stdout.strip() or "unknown"
+    """The commit that first wrote the limit line, so later harness edits do not hide it."""
+    out = subprocess.run(["git", "log", "--reverse", "--format=%h", "-S", f"LIMIT_US = {LIMIT_US:_}",
+                          "--", "tests/target/t9_expiry.py"], capture_output=True, text=True)
+    return (out.stdout.split() or ["unknown"])[0]
 
 
 def summary(samples):
@@ -65,7 +71,7 @@ def measure(machine):
           "the launcher waking, and to the service tool group being killed and reaped.", flush=True)
     samples = []
     for run in range(1, RUNS + 1):
-        listing = subprocess.check_output(["tools/qvm", "list"], text=True, timeout=10)
+        guests = active_guests()
         out = subprocess.run(["tools/qvm", "sudo", machine, LAUNCH], capture_output=True, text=True,
                              timeout=120)
         if out.returncode != 0:
@@ -73,7 +79,7 @@ def measure(machine):
         woke, gone = parse(out.stdout.splitlines(), run)
         samples.append((woke, gone))
         print(f"Run {run:02}: tool gone {gone / 1000:.3f} ms after the deadline, launcher woke "
-              f"{woke / 1000:.3f} ms after it, active guests {active_guests(listing)}.", flush=True)
+              f"{woke / 1000:.3f} ms after it, active guests {guests}.", flush=True)
     if summary(samples):
         print("PASS T9: every session ended inside the limit", flush=True)
     else:
