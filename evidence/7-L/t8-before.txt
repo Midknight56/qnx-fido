@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<stdin>", line 37, in <module>
+  File "<stdin>", line 13, in dry_run
+TypeError: SoftKey.__init__() got an unexpected keyword argument 'touch_log'
+Exit: 1

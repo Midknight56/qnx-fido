@@ -52,6 +52,18 @@ await_line() {
     done
 }
 
+enroll() {
+    cp "$guest/keygate" "$install/bin/keygate.next"
+    chmod 0700 "$install/bin/keygate.next"
+    mv -f "$install/bin/keygate.next" "$install/bin/keygate"
+    "$install/bin/keygate" enroll
+}
+
+if [ "${1:-}" = enroll ]; then
+    enroll
+    exit
+fi
+
 expect 2 'Launcher type required' "$launcher" locked
 expect 1 'CLOCK refused locked' launch locked
 expect 1 'svc_locked to svc_unlocked: secpol_transition_type refused (EPERM), still svc_locked' \
@@ -66,10 +78,7 @@ for mode in empty extra uppercase truncated unterminated nul failed; do
 done
 echo 'PASS T6: seven bad verifier handoffs refused'
 
-cp "$guest/keygate" "$install/bin/keygate.next"
-chmod 0700 "$install/bin/keygate.next"
-mv -f "$install/bin/keygate.next" "$install/bin/keygate"
-"$install/bin/keygate" enroll
+enroll
 
 mkfifo -m 0600 "$guest/commands"
 launch open 8 < "$guest/commands" > "$guest/session.out" 2>&1 &

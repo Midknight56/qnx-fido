@@ -6,6 +6,8 @@ set -eo pipefail
 cd "$(dirname "$0")/../.."
 machine=${1:?usage: t6.sh MACHINE [LIBRARY_PREFIX]}
 prefix=${2:-$HOME/.cache/keygate/7-E/install}
+mode=${3:-session-test}
+[[ $mode == session-test || $mode == touch-to-session ]] || exit 2
 if [[ -z ${QNX_TARGET:-} ]]; then
     source "${QNX_SDP:-$HOME/qnx800}/qnxsdp-env.sh"
 fi
@@ -56,7 +58,7 @@ cleanup() {
             $guest/verifier-case $guest/commands $guest/session.out && rmdir $guest" || rc=1
     fi
     rm -rf -- "$scratch"
-    if ((rc == 0)); then
+    if ((rc == 0)) && [[ $mode == session-test ]]; then
         echo 'PASS T6: timed service access and audit'
     fi
     exit "$rc"
@@ -105,12 +107,22 @@ fi
 qvm sudo "$machine" mount -T io-hid "$guest/$module"
 mounted=1
 printf '%s\n' normal > "$scratch/mode"
-"$scratch/hidlinkd" "$port" --softkey src/keygate/t5_key.py --touch-file "$scratch/mode" \
+key=src/keygate/t5_key.py
+if [[ $mode == touch-to-session ]]; then
+    key=host/hidlinkd/softkey.py
+    export KEYGATE_TOUCH_LOG="$scratch/touches"
+fi
+"$scratch/hidlinkd" "$port" --softkey "$key" --touch-file "$scratch/mode" \
     > "$scratch/wire" 2>&1 &
 bridge=$!
 qvm sudo "$machine" "$guest/presence" present || fail 'test key did not attach'
 
 qvm sudo "$machine" secpolpush "$install/etc/service.policy.bin"
+if [[ $mode == touch-to-session ]]; then
+    qvm sudo "$machine" sh "$guest/t6_guest.sh" enroll
+    bash tests/target/t8_touch_to_session.sh --measure "$machine" "$KEYGATE_TOUCH_LOG"
+    exit
+fi
 qvm sudo "$machine" sh "$guest/t6_guest.sh"
 qvm ssh "$machine" "test ! -r $install/var/audit.tsv && test ! -x $install/bin/session-launcher" ||
     fail 'regular user can access private service files'
