@@ -1,4 +1,8 @@
-# Judging criteria at a glance
+# Keygate
+
+A technician proves they hold the enrolled security key on the device itself, and only then does the service tool get its rights.
+
+## Judging criteria at a glance
 
 **Technological Implementation.** Keygate uses the QNX HID driver kit to register a FIDO security key and expose it at `/dev/fido/0`. The driver assembles key messages across multiple reports. 100000 transactions passed with 0 framing errors. Check it: the [registration module](src/devh-link/link_module.c), [device driver](src/fido-hid/qnx/fido_hid.c) [packet code](src/fido-hid/core/ctaphid.c) and the [load test](evidence/7-H/t7-after.txt).
 
@@ -6,7 +10,7 @@
 
 **Potential Impact.** A technician can prove they hold the enrolled key on the machine itself. This gives a service app a way to move away from shared passwords. A timed session gives the service tool its rights, and 14 audit rows match every attempt. Check it: the [local verification flow](src/keygate/README.md) the [different key refusal](evidence/7-I/judge-path.txt) and the [session test](evidence/7-G/t6-after.txt).
 
-**Innovation & AI Creativity.** The bridge carries the same security key reports from a software key or a raw host device. A judge can try the full key check with no physical key. All 10 gate rows pass on fresh machines, and with no root all 8 fresh test machines passed. Check it: the [bridge](host/hidlinkd/main.c), the [software key](host/hidlinkd/softkey.py) the [build guide](BUILD.md) the [entry gate](evidence/gate/gate-2026-12-02.md) and the [no root run](evidence/gate/gate-2026-12-02-repo-qvm.md).
+**Innovation & AI Creativity.** The bridge carries the same security key reports from a software key or a raw host device. A judge can try the full key check with no physical key. QNX security policy types do the gating: the service tool runs as a non root user, and the launcher starts it under the unlocked type only after the key check, so its right to set the clock comes from the policy and ends with the session. No AI is used: a login check must give the same answer every time for the same key and counter, and a guess has no place in it. All 10 gate rows pass on fresh machines, and with no root all 8 fresh test machines passed. Check it: the [bridge](host/hidlinkd/main.c), the [software key](host/hidlinkd/softkey.py) the [build guide](BUILD.md) the [entry gate](evidence/gate/gate-2026-12-02.md) and the [no root run](evidence/gate/gate-2026-12-02-repo-qvm.md).
 
 ## In short
 
