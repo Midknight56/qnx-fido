@@ -24,7 +24,18 @@ The [launcher](scripts/run-qemu.sh) starts a fresh guest disk snapshot with no w
 
 The script copies the module and programs into a guest test folder. It starts the driver, waits for `/dev/fido/0` and mounts the module into the running HID server. It starts the first software key and checks that it is present. It then runs `keygate enroll` and `keygate verify` in the first store. Look for `VERIFIED` and the credential identity. This is the successful unlock check.
 
-The script stops the first key and waits for its removal. It starts another software key and enrols that key in a separate store. It then tries the original store with this key. Look for `Refused: key did not answer` and a refusal with exit 1. The script stops the bridge and guest before it exits.
+The script stops the first key and waits for its removal. It starts another software key and enrols that key in a separate store. It then tries the original store with this key. Look for `Refused: key did not answer` and a refusal with exit 1.
+
+The script then stops the bridge and that guest. It starts a second fresh guest with the project machine runner (see Test machines below) and runs the [session check](src/session/t6.sh) there, with the libraries it built. Look for these lines in this order.
+
+```text
+PASS judge path: clock request refused before unlock
+PASS judge path: clock request allowed inside the verified session
+PASS judge path: session expired, service tool gone and the next clock request refused
+PASS judge path: audit log matches every attempt
+```
+
+This part needs the Test machines packages. The second guest is named `keygate-judge-session` unless `QVM_SESSION_MACHINE` names another free one. The script stops every guest before it exits.
 
 To use the project machine runner (see Test machines below) instead, set `QVM_MACHINE` to a free name before the same command. This uses the stock QEMU binary, a fresh disk overlay and a second serial port. The lab runner picks the ports.
 
@@ -32,7 +43,7 @@ To use the project machine runner (see Test machines below) instead, set `QVM_MA
 QVM_MACHINE=keygate-judge bash evidence/7-I/judge-path.sh
 ```
 
-The [saved run](evidence/7-I/judge-path.txt) shows the commands and results.
+The [saved run](evidence/7-I/judge-path.txt) shows the commands and results, both parts on fresh named machines. The [earlier run](evidence/7-I/judge-path-765bfe1.txt) covers only the key part.
 
 ## Run the project checks
 

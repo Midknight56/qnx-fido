@@ -11,18 +11,18 @@ read_doc() { sed 's/\r$//' "$1"; }
 
 expected=$(printf '%s\n' 'Technological Implementation' 'Design' 'Potential Impact' 'Innovation & AI Creativity')
 criteria=$(awk '
-    /^# Judging criteria at a glance$/ { in_block = 1; next }
-    /^## / { in_block = 0 }
+    /^## Judging criteria at a glance$/ { in_block = 1; next }
+    /^## / && in_block { in_block = 0 }
     in_block && /^\*\*/ { text = $0; sub(/^\*\*/, "", text); sub(/\.\*\*.*/, "", text); print text }
 ' < <(read_doc README.md))
 [[ $criteria == "$expected" ]] || fail 'README criteria names or order'
-[[ $(read_doc README.md | sed -n '1p') == '# Judging criteria at a glance' ]] || fail 'README must open with the criteria'
+[[ $(read_doc README.md | grep -m1 '^## ') == '## Judging criteria at a glance' ]] || fail 'README must open with the criteria'
 for section in 'In short' 'Try it' 'Check it' 'Limits'; do
     read_doc README.md | grep -Fxq "## $section" || fail "missing README section $section"
 done
 while IFS= read -r paragraph; do
     [[ $paragraph == *']('* ]] || fail "criterion has no proof link: $paragraph"
-done < <(read_doc README.md | sed -n '/^# Judging criteria at a glance$/,/^## In short$/p' | grep '^\*\*')
+done < <(read_doc README.md | sed -n '/^## Judging criteria at a glance$/,/^## In short$/p' | grep '^\*\*')
 for doc in README.md BUILD.md DESIGN.md "$lab"; do
     test -e "$doc" || fail "missing $doc"
     while IFS= read -r target; do

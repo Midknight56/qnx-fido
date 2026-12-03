@@ -13,7 +13,7 @@ class WordRule(unittest.TestCase):
             self.assertIsNone(check.BANNED.search(text), text)
 
     def test_vendor_names_are_banned(self):
-        for name in ("Cl" "aude", "Co" "dex", "Gem" "ini", "Chat" "GPT", "Open" "AI", "Anthrop" "ic", "Cop" "ilot"):
+        for name in ("Cl" "aude", "Co" "dex", "Gem" "ini", "Chat" "G" "PT", "Open" "AI", "Anthrop" "ic", "Cop" "ilot"):
             self.assertIsNotNone(check.BANNED.search(f"Written with {name}."), name)
 
     def test_team_roles_are_banned(self):
