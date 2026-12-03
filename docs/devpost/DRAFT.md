@@ -1,6 +1,6 @@
 # Keygate
 
-One touch of a security key opens a timed service session on QNX 8.0, checked on the machine itself.
+One touch of a security key opens a timed service session on QNX 8.0, checked on the machine itself. [Build](../../BUILD.md)
 <!-- 100 characters -->
 
 ## Judging criteria at a glance
@@ -15,7 +15,7 @@ One touch of a security key opens a timed service session on QNX 8.0, checked on
 
 ## In short
 
-Keygate checks a technician's security key on QNX 8.0, on the machine itself. One touch of the key opens a timed service session. When the time ends, the rights are gone. Every unlock and refusal is written to an audit log.
+Keygate checks a technician's security key on QNX 8.0, on the machine itself. One touch of the key opens a timed service session. When the time ends, the rights are gone. Every unlock and refusal is written to an audit log. [Build](../../BUILD.md)
 
 ## What it does
 
@@ -62,9 +62,9 @@ Log in to a QNX device with a security key. [`codelab/log-in-to-a-qnx-device-wit
 
 ## Video guide
 
-- 0:00 One touch of a security key opens service mode on QNX.
-- 0:10 The service action works only inside the session.
-- 0:18 When the timer ends, the rights are gone.
-- 0:30 A wrong key or a replayed answer is refused.
-- 0:42 Every unlock and refusal is in the audit log.
-- 0:49 Every test passes on a fresh boot.
+- 0:00 One touch of a security key opens service mode on QNX. [Captions](../../evidence/film/captions.srt)
+- 0:10 The service action works only inside the session. [Captions](../../evidence/film/captions.srt)
+- 0:18 When the timer ends, the rights are gone. [Captions](../../evidence/film/captions.srt)
+- 0:30 A wrong key or a replayed answer is refused. [Captions](../../evidence/film/captions.srt)
+- 0:42 Every unlock and refusal is in the audit log. [Captions](../../evidence/film/captions.srt)
+- 0:49 Every test passes on a fresh boot. [Captions](../../evidence/film/captions.srt)

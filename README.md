@@ -14,7 +14,7 @@ A technician proves they hold the enrolled security key on the device itself, an
 
 ## In short
 
-Keygate 0.1.0 checks a technician's security key locally on QNX 8.0. It gives a service launcher a verified credential identity.
+Keygate 0.1.0 checks a technician's security key locally on QNX 8.0. It gives a service launcher a verified credential identity. [Build](BUILD.md) · [Design](DESIGN.md)
 
 ## Try it
 
