@@ -248,7 +248,7 @@ int main(void)
     ping(first, &echo, 1, 5000, FIDO_OK);
     puts("PASS T7: a new key generation answered on the existing device handles");
 
-    alarm(5400);
+    alarm(14400); /* 100000 transactions take about 90 min with 14 other guests on the host */
     pthread_t threads[2];
     require(pthread_create(&threads[0], NULL, load, &first) == EOK, "start first load client");
     require(pthread_create(&threads[1], NULL, load, &second) == EOK, "start second load client");

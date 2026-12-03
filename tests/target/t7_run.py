@@ -146,7 +146,7 @@ class TestRun:
     def device_cases(self):
         self.client = subprocess.Popen(
             self.root + [f"{GUEST}/t7-client"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            text=True, start_new_session=True, env={**os.environ, "QVM_TIMEOUT": "5500"},
+            text=True, start_new_session=True, env={**os.environ, "QVM_TIMEOUT": "14500"},
         )
         events = queue.Queue()
 
@@ -184,7 +184,7 @@ class TestRun:
         expect("T7 REMOVED", 24)
         self.connect("normal")
         expect("PASS T7: a new key generation", 25)
-        totals = expect("T7 device submitted=", 5410)
+        totals = expect("T7 device submitted=", 14410)
         require(self.client.wait(timeout=5) == 0, "device client exit")
         reader.join(timeout=5)
         self.check_bridge()
