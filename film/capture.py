@@ -296,18 +296,31 @@ def scene(guest, mode):
         terminal.prompt()
         print("Captured expiry and the refused action.")
 
+        terminal.send(r"printf '\033[2J\033[H'")
+        terminal.prompt()
         at(start + 31)
         mode.write_text("different\n", encoding="ascii")
-        terminal.send(f"keygate verify; service {SESSION_SECONDS}")
+        terminal.send(f"keygate verify; service {SESSION_SECONDS} # Different key")
         terminal.line(r"^Refused: key did not answer")
         terminal.line(r"^SESSION refused verification")
+        terminal.prompt()
         page.snapshot(7)
-        refusal_still = round(monotonic() - start - 30 + 0.4, 3)
+
+        # Save the next signed answer without advancing the verifier's counter.
+        # The direct verifier call does not add a launcher audit row.
+        mode.write_text("capture\n", encoding="ascii")
+        withheld = run(QVM, "sudo", guest.name, "/opt/keygate/bin/keygate verify")
+        if (withheld.returncode != 1 or withheld.stdout
+                or "Refused: key did not answer" not in withheld.stderr.splitlines()):
+            raise RuntimeError("Could not capture the withheld answer for replay")
+
         at(start + 36)
         mode.write_text("replay\n", encoding="ascii")
-        terminal.send(f"keygate verify; service {SESSION_SECONDS}")
+        terminal.send(f"keygate verify; service {SESSION_SECONDS} # Replay prior answer")
         terminal.line(r"^Refused: signature")
+        terminal.prompt()
         page.snapshot(8)
+        refusal_still = round(page.frames[-1][0] - start - 30 + 0.4, 3)
         at(start + 40)
         page.snapshot(8, full=True)
         at(start + 45)

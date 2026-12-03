@@ -22,8 +22,7 @@ class FilmKey(TestKey):
             if monotonic() >= deadline:
                 raise CommandError(0x27)
             sleep(0.02)
-        self.saved = super().get_assertion(request)
-        return self.saved
+        return super().get_assertion(request)
 
 
 if __name__ == "__main__":

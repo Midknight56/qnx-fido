@@ -7,7 +7,10 @@ import unittest
 
 from PIL import Image, ImageDraw, ImageFont
 
-from check import CAPTIONS, CLIPS, ocr, source, require_clear, verify_media, verify_captions
+from check import (
+    CAPTIONS, CLIPS, extract_frame, frame_data, ocr, require_clear, source,
+    verify_audit, verify_captions, verify_media,
+)
 
 
 class CheckFilm(unittest.TestCase):
@@ -86,6 +89,31 @@ class CheckFilm(unittest.TestCase):
         verify_captions(CAPTIONS)
         with self.assertRaisesRegex(ValueError, "captions"):
             verify_captions((*CAPTIONS[:5], CAPTIONS[5].replace("passes", "passed")))
+
+
+class CheckRefusals(unittest.TestCase):
+    def test_refusal_clip_matches_live_audit_updates(self):
+        output = Path(__file__).resolve().parents[1] / "evidence/film"
+        stem = CLIPS[3]
+        self.assertTrue("Refused: signature" in ocr(output / f"{stem}.png"),
+                        "The refusal still must show Refused: signature")
+        _, audit, record = source(output, stem)
+        updates = frame_data(audit)[-2:]
+        with tempfile.TemporaryDirectory() as work:
+            frame = Path(work) / "frame.png"
+            for (second, _), count, reply in zip(
+                updates, (7, 8), ("Refused: key did not answer", "Refused: signature"),
+            ):
+                for offset in (0.2, 3.2):
+                    elapsed = second - record["start"] + offset
+                    with self.subTest(rows=count, second=elapsed):
+                        self.assertLess(elapsed, record["duration"])
+                        extract_frame(output / f"{stem}.mp4", elapsed, frame)
+                        with Image.open(frame) as image:
+                            image.crop((50, 167, 964, 944)).save(Path(work) / "terminal.png")
+                            image.crop((982, 168, 1882, 943)).save(Path(work) / "audit.png")
+                        self.assertIn(reply, ocr(Path(work) / "terminal.png"))
+                        verify_audit(ocr(Path(work) / "audit.png"), count, str(count))
 
 
 if __name__ == "__main__":

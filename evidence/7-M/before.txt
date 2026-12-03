@@ -1,0 +1,13 @@
+F
+======================================================================
+FAIL: test_refusal_clip_matches_live_audit_updates (test_check.CheckRefusals.test_refusal_clip_matches_live_audit_updates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/qnx-fido-7-M/film/test_check.py", line 98, in test_refusal_clip_matches_live_audit_updates
+    self.assertTrue("Refused: signature" in ocr(output / f"{stem}.png"),
+AssertionError: False is not true : The refusal still must show Refused: signature
+
+----------------------------------------------------------------------
+Ran 1 test in 0.760s
+
+FAILED (failures=1)

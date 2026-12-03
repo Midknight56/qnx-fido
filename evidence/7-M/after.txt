@@ -1,0 +1,13 @@
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 4.250s
+
+OK
+PASS 01-unlock.mp4 10.000s
+PASS 02-service.mp4 8.000s
+PASS 03-expiry.mp4 12.000s
+PASS 04-refusals.mp4 12.000s
+PASS 05-audit.mp4 7.000s
+PASS 06-gate.mp4 9.000s
+PASS 6 silent clips, 3 stills, 6 captions, 58.000s total
+PASS 43 frame scans, plus all cast output

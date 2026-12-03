@@ -24,6 +24,12 @@ verification and the launcher's separate verification. The wrong key and
 replayed answer use the repository's existing refusal inputs. This run uses
 a QNX guest and a software key. It supplies no physical key or board footage.
 
+In clip 04 the different key is refused at 1.2 seconds. The replayed answer
+is refused at 6.3 seconds. Its counter is higher than the last accepted
+counter, but its signature is for an earlier request. The matching audit
+rows come into view at 2.0 and 7.0 seconds. Both refusal lines stay visible
+through the end of the clip.
+
 While the guest session runs, the host reads its audit file through a second
 connection. The product renderer turns that copy into the audit page. A
 hidden browser reloads the real page after each action. The right panel uses
