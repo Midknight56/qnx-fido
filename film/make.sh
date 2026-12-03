@@ -41,7 +41,7 @@ tar --exclude=__pycache__ -cf - include src scripts tests tools host patches pol
     tail -25 "$work/build.txt" >&2
     exit 1
 }
-python3 -u film/capture.py "$work" "${2:-l3-sol-a-1}"
+python3 -u film/capture.py "$work" "${2:-qnx-fido-g1-1}"
 python3 -u film/render.py "$work"
 mkdir -p evidence/film
 cp -a "$work/media/." evidence/film/

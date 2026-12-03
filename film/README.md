@@ -3,7 +3,7 @@
 From this worktree, run these commands in PowerShell.
 
 ~~~powershell
-wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh capture l3-sol-a-1'
+wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh capture qnx-fido-g1-1'
 wsl.exe -d Ubuntu-24.04 -- bash -lc 'bash film/make.sh check'
 ~~~
 

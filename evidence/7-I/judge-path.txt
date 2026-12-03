@@ -53,7 +53,7 @@ Named machine supervisor is inactive.
 
 Named guest. Same image and stock QEMU binary.
 
-QVM_MACHINE=l3-sol-c-7 bash evidence/7-I/judge-path.sh
+QVM_MACHINE=qnx-fido-g3-7 bash evidence/7-I/judge-path.sh
 QEMU 8.2.2
 + git --git-dir=/mnt/d/Projects/qnx-entries/qnx-fido/.git/worktrees/qnx-fido-7-I bundle create /tmp/tmp.4CeTDRzQBr/source.bundle HEAD
 + git clone --quiet --no-local /tmp/tmp.4CeTDRzQBr/source.bundle /tmp/tmp.4CeTDRzQBr/checkout
@@ -72,33 +72,33 @@ make: Leaving directory '/tmp/tmp.4CeTDRzQBr/checkout/tests/host'
 + bash src/keygate/build.sh /tmp/tmp.4CeTDRzQBr/keygate /tmp/tmp.4CeTDRzQBr/libraries/install
 + qcc -Vgcc_ntox86_64 -Iinclude src/libfido2-qnx/t4_presence.c -o /tmp/tmp.4CeTDRzQBr/presence
 Project and both libraries built
-+ env QVM_IMG=/home/qnx/qsti/qemu/output qvm up l3-sol-c-7 --serial-link --qemu /usr/bin/qemu-system-x86_64
-+ qvm info l3-sol-c-7
++ env QVM_IMG=/home/qnx/qsti/qemu/output qvm up qnx-fido-g3-7 --serial-link --qemu /usr/bin/qemu-system-x86_64
++ qvm info qnx-fido-g3-7
 Fresh guest ready
-+ qvm sudo l3-sol-c-7 mkdir\ -m\ 0755\ /tmp/keygate-judge\ \&\&\ chown\ qnxuser\ /tmp/keygate-judge
-+ qvm put l3-sol-c-7 build/x86_64/devh-link.so build/x86_64/fido-hid /tmp/tmp.4CeTDRzQBr/keygate /tmp/tmp.4CeTDRzQBr/presence /tmp/keygate-judge
-+ qvm sudo l3-sol-c-7 chown\ 0\ /tmp/keygate-judge\ /tmp/keygate-judge/\*\ \&\&\ mkdir\ -m\ 0700\ /tmp/keygate-judge/first\ /tmp/keygate-judge/second
-+ qvm sudo l3-sol-c-7 on\ -d\ /tmp/keygate-judge/fido-hid\ \</dev/null\ \>/tmp/keygate-judge/driver.log\ 2\>\&1
-+ qvm sudo l3-sol-c-7 on\ -W\ 8\ -w\ /dev/fido/0
-+ qvm sudo l3-sol-c-7 mount\ -T\ io-hid\ /tmp/keygate-judge/devh-link.so
++ qvm sudo qnx-fido-g3-7 mkdir\ -m\ 0755\ /tmp/keygate-judge\ \&\&\ chown\ qnxuser\ /tmp/keygate-judge
++ qvm put qnx-fido-g3-7 build/x86_64/devh-link.so build/x86_64/fido-hid /tmp/tmp.4CeTDRzQBr/keygate /tmp/tmp.4CeTDRzQBr/presence /tmp/keygate-judge
++ qvm sudo qnx-fido-g3-7 chown\ 0\ /tmp/keygate-judge\ /tmp/keygate-judge/\*\ \&\&\ mkdir\ -m\ 0700\ /tmp/keygate-judge/first\ /tmp/keygate-judge/second
++ qvm sudo qnx-fido-g3-7 on\ -d\ /tmp/keygate-judge/fido-hid\ \</dev/null\ \>/tmp/keygate-judge/driver.log\ 2\>\&1
++ qvm sudo qnx-fido-g3-7 on\ -W\ 8\ -w\ /dev/fido/0
++ qvm sudo qnx-fido-g3-7 mount\ -T\ io-hid\ /tmp/keygate-judge/devh-link.so
 + build/host/hidlinkd 22255 --softkey host/hidlinkd/softkey.py
-+ qvm sudo l3-sol-c-7 /tmp/keygate-judge/presence\ present
++ qvm sudo qnx-fido-g3-7 /tmp/keygate-judge/presence\ present
 Software key is attached
-+ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/first
++ qvm sudo qnx-fido-g3-7 /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/first
 PASS judge path: first software key enrolled
-+ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
++ qvm sudo qnx-fido-g3-7 /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
 VERIFIED 414e30d02b51d966e857337e6e86d4c2f13b13d91d459c39071790a0ae24726c
 PASS judge path: enrolled key accepted for unlock
-+ qvm sudo l3-sol-c-7 /tmp/keygate-judge/presence\ absent
++ qvm sudo qnx-fido-g3-7 /tmp/keygate-judge/presence\ absent
 Device has no key
 + build/host/hidlinkd 22255 --softkey host/hidlinkd/softkey.py
-+ qvm sudo l3-sol-c-7 /tmp/keygate-judge/presence\ present
++ qvm sudo qnx-fido-g3-7 /tmp/keygate-judge/presence\ present
 Software key is attached
-+ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/second
++ qvm sudo qnx-fido-g3-7 /tmp/keygate-judge/keygate\ enroll\ /tmp/keygate-judge/second
 PASS judge path: different software key enrolled in a separate store
-+ qvm sudo l3-sol-c-7 /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
++ qvm sudo qnx-fido-g3-7 /tmp/keygate-judge/keygate\ verify\ /tmp/keygate-judge/first
 Refused: key did not answer
 PASS judge path: different key refused with exit 1
-+ qvm down l3-sol-c-7
++ qvm down qnx-fido-g3-7
 Exit 0
 Named guest is inactive.
