@@ -4,10 +4,12 @@
 
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import secrets
 import struct
 import sys
+from time import monotonic_ns
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -71,11 +73,12 @@ def reports(channel, command, data):
 
 
 class SoftKey:
-    def __init__(self, touch_file=None):
+    def __init__(self, touch_file=None, *, touch_log=None):
         self.next_channel = 1
         self.pending = None
         self.credentials = {}
         self.touch_file = touch_file
+        self.touch_log = touch_log
 
     def check_options(self, request, field, *, enrolling=False):
         options = required(request, field, dict) if field in request else {}
@@ -144,6 +147,10 @@ class SoftKey:
         credential_id, credential = match
         if credential.counter == 0xffffffff:
             raise CommandError(0x27)
+        if up and self.touch_log is not None:
+            touched = monotonic_ns()
+            with self.touch_log.open("a", encoding="ascii") as log:
+                log.write(f"{touched}\n")
         credential.counter += 1
         data = credential.auth_data(int(up))
         return {1: {"type": "public-key", "id": credential_id},
@@ -240,7 +247,8 @@ class SoftKey:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--touch-file", type=Path)
-    key = SoftKey(parser.parse_args().touch_file)
+    touch_log = os.environ.get("KEYGATE_TOUCH_LOG")
+    key = SoftKey(parser.parse_args().touch_file, touch_log=Path(touch_log) if touch_log else None)
     while report := sys.stdin.buffer.read(REPORT_SIZE):
         if len(report) != REPORT_SIZE:
             sys.exit("truncated software key report")

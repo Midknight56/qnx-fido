@@ -1,0 +1,16 @@
+PASS: shell syntax
+PASS T8 dry run: 20 synthetic ready lines, touch checks, bad samples, active guest count
+Host dry run exit: 0
+test_enrol_and_sign_fresh_challenges (__main__.BridgeTest.test_enrol_and_sign_fresh_challenges) ... ok
+test_idle_heartbeats (__main__.BridgeTest.test_idle_heartbeats) ... ok
+test_missing_device (__main__.BridgeTest.test_missing_device) ... ok
+test_partial_frame_reconnect (__main__.BridgeTest.test_partial_frame_reconnect) ... ok
+test_raw_report_id_fixture (__main__.BridgeTest.test_raw_report_id_fixture) ... ok
+test_softkey_init_and_fragmented_ping (__main__.BridgeTest.test_softkey_init_and_fragmented_ping) ... ok
+test_t0_stdin (__main__.BridgeTest.test_t0_stdin) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 27.652s
+
+OK
+Bridge test exit: 0
