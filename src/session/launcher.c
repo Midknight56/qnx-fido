@@ -278,8 +278,7 @@ static int command_loop(struct service *service, int64_t deadline, int audit, co
             puts("SESSION expired");
             /* Microseconds from the deadline to the wake up and to the service tool being reaped. */
             if (woke >= 0 && gone >= 0)
-                printf("SESSION expiry woke_us=%" PRId64 " gone_us=%" PRId64 "
-",
+                printf("SESSION expiry woke_us=%" PRId64 " gone_us=%" PRId64 "\n",
                     woke - deadline * 1000, gone - deadline * 1000);
             deadline = 0;
         } else if (input[1].revents) {
