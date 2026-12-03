@@ -27,7 +27,7 @@ The session launcher starts the service tool with its rights for a set number of
 
 A module for the QNX HID server registers the key as a HID device and passes reports in both directions. [Link module](../../src/devh-link/link_module.c) [Report checks](../../evidence/7-B/t2-after.txt)
 
-A resource manager built on the QNX HID client library opens the key and creates `/dev/fido/0`. It splits and joins key messages across 64 byte reports, keeps channels apart, and handles keep alive, cancel and removal. [Device driver](../../src/fido-hid/qnx/fido_hid.c) [Message framing](../../src/fido-hid/core/ctaphid.c)
+A resource manager built on the QNX HID client library opens the key and creates `/dev/fido/0`. It splits and joins key messages across 64 byte reports, keeps channels apart, and handles keep alive, cancel and removal. [Device driver](../../src/fido-hid/qnx/fido_hid.c) [Message framing](../../src/fido-hid/core/ctaphid.c) · [Report size](../../src/fido-hid/core/ctaphid.h)
 
 The libfido2 library is fetched and built for QNX with one new transport file that talks to `/dev/fido/0`. QNX security policy types keep the service tool locked until the launcher grants its rights. [Library build](../../src/libfido2-qnx/build.sh) [Transport](../../patches/01-qnx-transport.patch) [Policy](../../policy/service.policy)
 
