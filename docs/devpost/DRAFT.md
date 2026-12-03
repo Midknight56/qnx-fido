@@ -58,13 +58,13 @@ Test with a physical security key and on a board. Add more than one enrolled key
 
 ## Codelab
 
-Log in to a QNX device with a security key. [`codelab/log-in-to-a-qnx-device-with-a-security-key/log-in-to-a-qnx-device-with-a-security-key.md`](../../codelab/log-in-to-a-qnx-device-with-a-security-key/log-in-to-a-qnx-device-with-a-security-key.md)
+Build the Keygate link module: log in to a QNX device with a security key. [`codelab/log-in-to-a-qnx-device-with-a-security-key/log-in-to-a-qnx-device-with-a-security-key.md`](../../codelab/log-in-to-a-qnx-device-with-a-security-key/log-in-to-a-qnx-device-with-a-security-key.md)
 
 ## Video guide
 
-- 0:00 One touch of a security key opens service mode on QNX. [Captions](../../evidence/film/captions.srt)
-- 0:10 The service action works only inside the session. [Captions](../../evidence/film/captions.srt)
-- 0:18 When the timer ends, the rights are gone. [Captions](../../evidence/film/captions.srt)
-- 0:30 A wrong key or a replayed answer is refused. [Captions](../../evidence/film/captions.srt)
-- 0:42 Every unlock and refusal is in the audit log. [Captions](../../evidence/film/captions.srt)
-- 0:49 Every test passes on a fresh boot. [Captions](../../evidence/film/captions.srt)
+- 0:00 One touch of a security key opens service mode on QNX.
+- 0:10 The service action works only inside the session.
+- 0:18 When the timer ends, the rights are gone.
+- 0:30 A wrong key or a replayed answer is refused.
+- 0:42 Every unlock and refusal is in the audit log.
+- 0:49 Every test passes on a fresh boot.

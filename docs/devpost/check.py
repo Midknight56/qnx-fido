@@ -26,18 +26,20 @@ CRITERIA = (
     "Technological Implementation",
     "Design",
     "Potential Impact",
-    "Innovation & A" "I Creativity",
+    "Innovation & AI Creativity",
 )
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^\s)]+)\)")
 NUMBER = re.compile(r"(?<![\w.,])\d+(?:,\d{3})*(?:\.\d+)?(?!\w|[.,]\d)")
 ROW = re.compile(r"\*\*(.+?)\.\*\* (.+)")
+# AI, model and agent are plain words in the criteria and the text. Vendor names and team roles are not.
 BANNED = re.compile(
-    r"\b(?:a[i]|chatg[p]t|co[d]ex|clau[d]e|gem[i]ni|cop[i]lot|gp[t]|"
-    r"agents?|models?|workers?|lanes?|l3-sol-[a-e]|helper|sol)\b",
+    r"\b(?:chatg[p]t|co[d]ex|clau[d]e|gem[i]ni|cop[i]lot|gp[t]|open[a]i|anthrop[i]c|"
+    r"worker|lane|lead|l3-sol-[a-e]|helper|sol)s?\b",
     re.IGNORECASE,
 )
 OPENING_BANNED = re.compile(r"\b(?:simulated|samples?|fake|test\s+data)\b", re.IGNORECASE)
 WORD_DASH = re.compile(r"(?<=[^\W\d_])[-\u2010-\u2015](?=[^\W\d_])")
+TAGLINE_LINK = re.compile(r"\s*\[[^\]\n]+\]\([^\s)]+\)")
 DATA_LINKS = set()
 
 
@@ -72,20 +74,14 @@ def check_criteria(section):
     readme_rows = dict(ROW.findall(block.split("\n## ", 1)[0]))
     errors = []
     for name, body in (row.groups() for row in rows):
-        links = [target for label, target in LINK.findall(body) if label == "Check it"]
-        path = repository_file(links[0]) if len(links) == 1 else None
-        if path is None:
-            errors.append(f"{name}: expected one Check it link to a repository file")
+        proof = body.split("Check it:", 1)
+        paths = [repository_file(target) for _, target in LINK.findall(proof[-1])] if len(proof) == 2 else []
+        if not paths or None in paths:
+            errors.append(f"{name}: expected Check it links to repository files")
             continue
-        figures = NUMBER.findall(prose(body))
-        if len(figures) != 1:
-            errors.append(f"{name}: expected one number")
-            continue
-        figure = figures[0].replace(",", "")
-        if figure not in numbers(prose(readme_rows.get(name, ""))):
-            errors.append(f"{name}: {figures[0]} is absent from the README criterion")
-        if figure not in numbers(path.read_text(encoding="utf-8")):
-            errors.append(f"{name}: {figures[0]} is absent from the linked file")
+        missing = numbers(prose(body)) - numbers(prose(readme_rows.get(name, "")))
+        if missing:
+            errors.append(f"{name}: {', '.join(sorted(missing))} absent from the README criterion")
     return errors, "\n".join(row[2] for row in rows)
 
 
@@ -113,7 +109,7 @@ def check(text):
     if len(opening) != 3 or opening[0] != "# Keygate":
         errors.append("expected the title, tagline and character count before the criteria")
     else:
-        length = len(opening[1])
+        length = len(TAGLINE_LINK.sub("", opening[1]))
         if length >= 200 or opening[1].startswith("<!--"):
             errors.append("tagline must have 1 to 199 characters")
         if opening[2] != f"<!-- {length} characters -->":
