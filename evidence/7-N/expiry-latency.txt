@@ -1,0 +1,28 @@
+Software key is attached
+Requirement: all 20 sessions end, and in every run the service tool is gone within 100 ms of the deadline (worst case, not a percentile).
+Limit set in commit 5220200.
+Measured by Keygate's own session launcher on a QEMU guest: monotonic clock from the deadline to the launcher waking, and to the service tool group being killed and reaped.
+Run 01: tool gone 1.991 ms after the deadline, launcher woke 1.204 ms after it, active guests 6.
+Run 02: tool gone 1.953 ms after the deadline, launcher woke 1.247 ms after it, active guests 5.
+Run 03: tool gone 2.063 ms after the deadline, launcher woke 1.239 ms after it, active guests 6.
+Run 04: tool gone 1.888 ms after the deadline, launcher woke 1.143 ms after it, active guests 5.
+Run 05: tool gone 1.926 ms after the deadline, launcher woke 1.197 ms after it, active guests 6.
+Run 06: tool gone 1.750 ms after the deadline, launcher woke 1.166 ms after it, active guests 7.
+Run 07: tool gone 2.095 ms after the deadline, launcher woke 1.214 ms after it, active guests 7.
+Run 08: tool gone 1.691 ms after the deadline, launcher woke 1.136 ms after it, active guests 7.
+Run 09: tool gone 2.205 ms after the deadline, launcher woke 1.240 ms after it, active guests 7.
+Run 10: tool gone 1.780 ms after the deadline, launcher woke 1.189 ms after it, active guests 7.
+Run 11: tool gone 2.118 ms after the deadline, launcher woke 1.171 ms after it, active guests 7.
+Run 12: tool gone 1.876 ms after the deadline, launcher woke 1.252 ms after it, active guests 6.
+Run 13: tool gone 1.851 ms after the deadline, launcher woke 1.195 ms after it, active guests 6.
+Run 14: tool gone 1.854 ms after the deadline, launcher woke 1.154 ms after it, active guests 6.
+Run 15: tool gone 1.965 ms after the deadline, launcher woke 1.166 ms after it, active guests 5.
+Run 16: tool gone 2.005 ms after the deadline, launcher woke 1.149 ms after it, active guests 5.
+Run 17: tool gone 1.909 ms after the deadline, launcher woke 1.243 ms after it, active guests 5.
+Run 18: tool gone 2.138 ms after the deadline, launcher woke 1.223 ms after it, active guests 4.
+Run 19: tool gone 2.107 ms after the deadline, launcher woke 1.281 ms after it, active guests 4.
+Run 20: tool gone 1.862 ms after the deadline, launcher woke 1.219 ms after it, active guests 4.
+20 of 20 sessions ended. 20 of 20 had the tool gone within 100 ms of the deadline.
+Deadline to tool gone: median 1.940 ms, worst 2.205 ms, best 1.691 ms.
+Deadline to launcher wake up: median 1.200 ms, worst 1.281 ms.
+PASS T9: every session ended inside the limit
