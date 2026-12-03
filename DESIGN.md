@@ -51,3 +51,7 @@ The [verifier](src/keygate/keygate.c) enrols one credential after checking a sig
 For unlock, the verifier makes a fresh random challenge. It asks for an answer from the enrolled credential. It checks the ID, signature, relying party, touch flag and rising counter. It prints `VERIFIED` and the credential ID digest only after saving the new counter. The launcher must check the whole output and exit status before granting access.
 
 T6 service rights and expiry are planned. See the [policy probe](evidence/first-checks/C5b.md) for the separate locked and unlocked type check. T7 load and fault checks are planned. The [judge path](BUILD.md) exercises the local verifier with two software keys. Physical key and board checks remain open.
+
+## Who it is for
+
+A field service technician who must open a service mode on a device in a car, a plant or a hospital. If that mode is guarded by a password known to many people, a log cannot say who opened it. With Keygate each technician holds their own key. The device checks it locally, with no network. The service tool runs as a non root user and gets the right to set the clock only from its policy type, only for the session, and the launcher stops it at the deadline. In our runs a session opened 0.096 s after the key touch (median of 20, QEMU guest, host bridge included). Sources for the size of the problem are in [the impact sources](docs/research/IMPACT-SOURCES.md).
