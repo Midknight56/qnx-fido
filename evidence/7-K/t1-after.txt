@@ -2,4 +2,11 @@ PASS: Module entry.
 PASS: Device attach.
 PASS: Report path.
 PASS: The reader module compiled.
-Guest check: run later.
+PASS: Lab support programs compiled.
+PASS: Fresh guest ready.
+PASS: Lab files copied.
+PASS: /dev/fido/0 appeared.
+PASS: Reader module loaded.
+PASS: Software key attached.
+PASS: Software key replied with version 0.1.0.
+PASS: Fresh guest stopped.
