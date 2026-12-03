@@ -1,0 +1,23 @@
+Software key is attached
+Software key touch to service session. Time includes the host bridge and the guest network hop.
+Run 01: 0.101951 s, active guests 3, touch 4326716235090 ns, ready 4326818185667 ns.
+Run 02: 0.099999 s, active guests 5, touch 4332700284004 ns, ready 4332800282663 ns.
+Run 03: 0.099432 s, active guests 5, touch 4338856257440 ns, ready 4338955689739 ns.
+Run 04: 0.093826 s, active guests 3, touch 4345288286381 ns, ready 4345382112469 ns.
+Run 05: 0.104844 s, active guests 5, touch 4351820307341 ns, ready 4351925150934 ns.
+Run 06: 0.093575 s, active guests 4, touch 4358220270835 ns, ready 4358313845999 ns.
+Run 07: 0.094119 s, active guests 3, touch 4364496241112 ns, ready 4364590360284 ns.
+Run 08: 0.096709 s, active guests 4, touch 4370540350124 ns, ready 4370637058664 ns.
+Run 09: 0.094107 s, active guests 3, touch 4376888295947 ns, ready 4376982402474 ns.
+Run 10: 0.095455 s, active guests 4, touch 4383424299823 ns, ready 4383519754543 ns.
+Run 11: 0.094114 s, active guests 5, touch 4390096259979 ns, ready 4390190374361 ns.
+Run 12: 0.097102 s, active guests 6, touch 4396292243543 ns, ready 4396389345473 ns.
+Run 13: 0.095231 s, active guests 6, touch 4402860235557 ns, ready 4402955466753 ns.
+Run 14: 0.098874 s, active guests 6, touch 4409060261965 ns, ready 4409159136002 ns.
+Run 15: 0.093988 s, active guests 5, touch 4415340273105 ns, ready 4415434261138 ns.
+Run 16: 0.096913 s, active guests 5, touch 4421748276545 ns, ready 4421845189809 ns.
+Run 17: 0.098736 s, active guests 6, touch 4428128259661 ns, ready 4428226995604 ns.
+Run 18: 0.095172 s, active guests 6, touch 4434468274350 ns, ready 4434563446392 ns.
+Run 19: 0.099111 s, active guests 5, touch 4440932314816 ns, ready 4441031425822 ns.
+Run 20: 0.093230 s, active guests 6, touch 4447376260346 ns, ready 4447469490498 ns.
+20 runs. Median 0.096082 s, slowest 0.104844 s, fastest 0.093230 s.
