@@ -1,68 +1,127 @@
-summary: Register a FIDO security key in the QNX HID server and pass reports in both directions.
+summary: Build the Keygate link module and ask a software key for its version.
 id: log-in-to-a-qnx-device-with-a-security-key
 categories: qnx
 status: Published
 
-# Log in to a QNX device with a security key
+# Build the Keygate link module
 
-## What you will build
-Duration: 2:00
+## Copy the starter
+Duration: 3:00
 
-A small module for `io-hid`, the QNX server for Human Interface Devices (HID). The module presents a software key as a FIDO device. FIDO is the security key protocol family. The key sends reports over the second serial port. The driver and verifier use those reports to check a key locally.
+You will write 40 lines of C that let Keygate find a security key and talk to it. The key is a program on your computer. You need no physical key.
 
-Set up the kit, image and host packages in the [build guide](../../BUILD.md). Work from the repo root in Bash.
-
-## Describe the reports
-Duration: 4:00
-
-Open [the link header](../../include/hidlink_proto.h) and find `hidlink_fido_descriptor`.
+Use the kit, guest image and host packages in the [build guide](../../BUILD.md). The guest is a test machine. Run these commands in Bash from the project root. Open `link_lab.c` in the lab directory and leave the starter copy as it is.
 
 ```bash
-grep -n hidlink_fido_descriptor include/hidlink_proto.h
+lab=codelab/log-in-to-a-qnx-device-with-a-security-key
+cp -i "$lab/starter/link_lab.c" "$lab/link_lab.c"
+bash codelab/check.sh "$lab/link_lab.c"
 ```
 
-Start the descriptor with the bytes `0x06, 0xd0, 0xf1`. They set the usage page, which groups related device functions, to `0xF1D0`. The next bytes, `0x09, 0x01`, select the FIDO key usage. Start an application collection with `0xa1, 0x01`. Declare two 64 byte reports, one input and one output. Each field is eight bits. There is no report ID item. End the collection with `0xc0`.
-
-Use the complete descriptor in the header as the byte list for your module. The input usage is `0x20` and the output usage is `0x21`. Keep their sizes in sync with the reports you pass.
-
-## Register the device
-Duration: 6:00
-
-Open the [module](../../src/devh-link/link_module.c). Find the entry point, callback table and device registration.
-
-```bash
-grep -n -e io_hid_dll_entry -e register_device -e io_hid_registrant_funcs_t src/devh-link/link_module.c
+```text
+FAIL: Module entry. Fill in this section of link_lab.c.
+FAIL: Device attach. Fill in this section of link_lab.c.
+FAIL: Report path. Fill in this section of link_lab.c.
 ```
 
-Include the kit's `sys/io-hid.h` in your module. Export `io_hid_dll_entry` with the module name and callbacks for startup and shutdown. At startup save the server pointer. Open the stream and read the descriptor before you present the device to clients.
+The check joins your code to the [serial support](../../src/devh-link/link_module.c) from Keygate. The support opens the second serial port, reads frames and handles link loss. You write the part that connects it to `io-hid`, the server for human interface devices (HID).
 
-Use an `io_hid_registrant_t` with the device identity, descriptor, descriptor length and function table. Keep that data alive for the whole registration. Set the client attach and detach callbacks. Add a write callback for client output. In this example the caller supplies the module token and the server returns a handle for later reports.
+## 1. Give the server a module entry
+Duration: 3:00
+
+Replace the Step 1 comment with this table. The server calls `link_init` to open the serial port and start the reader. It calls `link_shutdown` to stop the reader, remove the device and close the port.
 
 ```c
-int rc = server->reg(module, &device, &handle);
-registered = rc == EOK;
+io_hid_dll_entry_t io_hid_dll_entry = {
+    .name = "devh-link", .nfuncs = 2, .init = link_init, .shutdown = link_shutdown
+};
 ```
 
-When the key leaves, stop accepting writes and call `server->dereg(handle)`. On shutdown the example also stops its reader and closes the stream.
+Run `bash codelab/check.sh "$lab/link_lab.c"` again. Expect `PASS: Module entry.` The other two steps still need code.
 
-## Pass an input report and an output report
-Duration: 6:00
-
-```bash
-grep -n -e get_buffer -e send_report -e HID_OUTPUT_REPORT src/devh-link/link_module.c
-```
-
-For input, check that the stream frame holds one complete 64 byte report. Ask the server for a buffer with `get_buffer`. After success, copy the 64 bytes into it and call `send_report` with the same handle. See `send_input` for how the module handles return values.
-
-For output, accept ID 0, type `HID_OUTPUT_REPORT` and exactly 64 bytes. Add the link header and check byte with `hidlink_encode`. Write the full frame to the stream. The example takes a lock so a write cannot race with device removal. Its reader also handles partial frames and drops the registration on link loss.
-
-## Build and see the reports reach the verifier
+## 2. Attach the device
 Duration: 5:00
 
-Use the [judge script](../../evidence/7-I/judge-path.sh) to build from a clean copy of the current commit. The script compiles the module with `qcc` and mounts it into the guest HID server. The driver waits for the registered key and the verifier sends its requests through the driver.
+Replace the Step 2 comment in `callbacks` with these two lines. They let clients attach to the key and detach from it. The support supplies `client_changed`.
 
-```bash
-bash evidence/7-I/judge-path.sh
+```c
+    .client_attach = client_changed,
+    .client_detach = client_changed,
 ```
 
-Look for the first key to enrol and produce `VERIFIED`. The script then enrols a second key in its own store and proves that it cannot unlock the first store. Both flows exchange input and output reports. The [saved run](../../evidence/7-I/judge-path.txt) gives the expected results.
+Replace the Step 2 comment inside `register_device` with these lines. The descriptor is the byte list that describes the key. The [link header](../../include/hidlink_proto.h) sets usage page `0xF1D0`, the code for FIDO security keys, and gives the key one 64 byte report in each direction. A report is a block of data sent to or from a device.
+
+```c
+    memcpy(descriptor, payload, sizeof descriptor);
+    set_writable(true);
+    int rc = server->reg(module, &device, &handle);
+    registered = rc == EOK;
+    if (!registered)
+        set_writable(false);
+    return rc;
+```
+
+`reg` adds the device and gives back a handle, the number that identifies it. A client can write as soon as the device is visible, so enable writes before `reg`. Turn them off if `reg` returns an error. The support calls `dereg` when the key leaves.
+
+Run the same check. Expect `PASS: Module entry.` and `PASS: Device attach.` The report path still needs code.
+
+## 3. Pass reports in both directions
+Duration: 5:00
+
+Replace the Step 3 comment in `callbacks` with this line. The support's `write_report` accepts a 64 byte output report and sends it over the serial port to the key.
+
+```c
+    .report_write = write_report
+```
+
+Replace the Step 3 comment inside `send_input` with these lines. This code handles the reply from the key. Ask the server for space, copy the report and send it with the same device handle. Treat `_RESMGR_NOREPLY` as success, just as the main module does.
+
+```c
+    void *buffer;
+    int rc = server->get_buffer(handle, &buffer);
+    if (rc != EOK)
+        return rc;
+    memcpy(buffer, payload, HIDLINK_REPORT_BYTES);
+    rc = server->send_report(handle, buffer, HIDLINK_REPORT_BYTES);
+    return rc == _RESMGR_NOREPLY ? EOK : rc;
+```
+
+Build your module with `qcc`, the compiler for the guest. The check loads the kit from `~/qnx800` if needed.
+
+```bash
+bash codelab/check.sh "$lab/link_lab.c"
+```
+
+```text
+PASS: Module entry.
+PASS: Device attach.
+PASS: Report path.
+PASS: The reader module compiled.
+Guest check: run later.
+```
+
+Compare your code with the [solution](solution/link_lab.c) if a step is missing.
+
+## 4. See the device and read the key version
+Duration: 4:00
+
+Use a free guest name. Change `1` at the end if that name is in use. This run builds your module again and starts a fresh guest. It stops the guest when done.
+
+```bash
+bash codelab/check.sh --guest qnx-fido-g1-1 "$lab/link_lab.c"
+```
+
+After the compile checks, look for these lines.
+
+```text
+PASS: Lab support programs compiled.
+PASS: Fresh guest ready.
+PASS: Lab files copied.
+PASS: /dev/fido/0 appeared.
+PASS: Reader module loaded.
+PASS: Software key attached.
+PASS: Software key replied with version 0.1.0.
+PASS: Fresh guest stopped.
+```
+
+The device driver creates `/dev/fido/0`. The bridge carries data between the guest and the software key. The check waits until the key attaches, then sends one `INIT` request through that path. The request starts a key channel and asks for the version. The check reads the reply and checks the version and the eight bytes echoed from the request.

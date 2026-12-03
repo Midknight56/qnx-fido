@@ -1,0 +1,3 @@
+FAIL: Module entry. Fill in this section of link_lab.c.
+FAIL: Device attach. Fill in this section of link_lab.c.
+FAIL: Report path. Fill in this section of link_lab.c.

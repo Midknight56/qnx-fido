@@ -1,0 +1,5 @@
+PASS: Module entry.
+PASS: Device attach.
+PASS: Report path.
+PASS: The reader module compiled.
+Guest check: run later.
