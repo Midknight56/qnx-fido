@@ -7,7 +7,7 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 PATH="$PWD/tools:$PATH"; export PATH
 commit=$(git rev-parse --short HEAD) || exit 1
-if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
+if [[ -n $(git -c core.autocrlf=true status --porcelain --untracked-files=no) ]]; then
     echo "Commit your changes first: the table must name the code that ran." >&2; exit 1
 fi
 day=$(date -u +%Y-%m-%d)
