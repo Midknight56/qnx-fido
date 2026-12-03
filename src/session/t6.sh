@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.."
 machine=${1:?usage: t6.sh MACHINE [LIBRARY_PREFIX]}
 prefix=${2:-$HOME/.cache/keygate/7-E/install}
 mode=${3:-session-test}
-[[ $mode == session-test || $mode == touch-to-session ]] || exit 2
+[[ $mode == session-test || $mode == touch-to-session || $mode == expiry ]] || exit 2
 if [[ -z ${QNX_TARGET:-} ]]; then
     source "${QNX_SDP:-$HOME/qnx800}/qnxsdp-env.sh"
 fi
@@ -108,7 +108,7 @@ qvm sudo "$machine" mount -T io-hid "$guest/$module"
 mounted=1
 printf '%s\n' normal > "$scratch/mode"
 key=src/keygate/t5_key.py
-if [[ $mode == touch-to-session ]]; then
+if [[ $mode != session-test ]]; then
     key=host/hidlinkd/softkey.py
     export KEYGATE_TOUCH_LOG="$scratch/touches"
 fi
@@ -121,6 +121,11 @@ qvm sudo "$machine" secpolpush "$install/etc/service.policy.bin"
 if [[ $mode == touch-to-session ]]; then
     qvm sudo "$machine" sh "$guest/t6_guest.sh" enroll
     bash tests/target/t8_touch_to_session.sh --measure "$machine" "$KEYGATE_TOUCH_LOG"
+    exit
+fi
+if [[ $mode == expiry ]]; then
+    qvm sudo "$machine" sh "$guest/t6_guest.sh" enroll
+    python3 -B tests/target/t9_expiry.py --measure "$machine"
     exit
 fi
 qvm sudo "$machine" sh "$guest/t6_guest.sh"

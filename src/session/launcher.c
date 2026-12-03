@@ -269,9 +269,18 @@ static int command_loop(struct service *service, int64_t deadline, int audit, co
         if (now < 0)
             return -1;
         if (deadline && now >= deadline) {
-            if (end_service(service) != 0 || audit_record(audit, key, "session", "expired") != 0)
+            int64_t woke = now_us();
+            if (end_service(service) != 0)
+                return -1;
+            int64_t gone = now_us();
+            if (audit_record(audit, key, "session", "expired") != 0)
                 return -1;
             puts("SESSION expired");
+            /* Microseconds from the deadline to the wake up and to the service tool being reaped. */
+            if (woke >= 0 && gone >= 0)
+                printf("SESSION expiry woke_us=%" PRId64 " gone_us=%" PRId64 "
+",
+                    woke - deadline * 1000, gone - deadline * 1000);
             deadline = 0;
         } else if (input[1].revents) {
             return -1;
