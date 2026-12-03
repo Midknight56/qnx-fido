@@ -35,8 +35,8 @@ connection. The product renderer turns that copy into the audit page. A
 hidden browser reloads the real page after each action. The right panel uses
 those screenshots on the same clock as the terminal. Clip 5 shows the full
 page captured during that same recording. It contains all eight audit rows.
-Clip 6 is the only drawn card. Its ten results come from the
-[saved gate table](../evidence/gate/gate-2026-12-02.md).
+Clip 6 is the only drawn card. Its ten rows and three runs come from the
+[saved gate table](../evidence/gate/gate-3-runs-2026-12-03.md).
 
 Join the six silent clips in number order. The first five captions are in
 the picture. The exact six planned captions are in

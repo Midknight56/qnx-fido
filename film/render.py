@@ -15,7 +15,7 @@ from check import CAPTIONS, CLIPS, FPS, SIZE, caption_file, cast_data, extract_f
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GATE = ROOT / "evidence/gate/gate-2026-12-02.md"
+GATE = ROOT / "evidence/gate/gate-3-runs-2026-12-03.md"
 BG = "#111719"
 PANEL = "#1b2426"
 EDGE = "#3b4b4d"
@@ -23,7 +23,7 @@ TEXT = "#f4f4e9"
 MINT = "#a9ead3"
 FONT = Path("/usr/share/fonts/truetype/dejavu")
 TITLES = ("Unlock service mode", "Run the service action", "Service access expires",
-          "Refuse an untrusted answer", "Read the audit log", "Clean boot results")
+          "Refuse an untrusted answer", "Read the audit log", "Clean boot results, 3 runs")
 GATE_LABELS = (
     ("T0", "64 bytes from host to guest client"),
     ("T1", "Host framing and channels"),
@@ -122,22 +122,27 @@ def live(output, stem, index, work):
 
 
 def gate(work):
-    rows = re.findall(r"^\| (\w+) \| [^\n|]+ \| (PASS|RED) \|$",
+    runs = re.findall(r"^\| \d \| \w+ \| [^|]+ \| \d+ \| 10 of 10 \| PASS \| \[table\]\(([^)]+)\) \|$",
                       GATE.read_text(encoding="utf-8"), re.M)
-    if rows != [(name, "PASS") for name, _ in GATE_LABELS]:
-        raise ValueError("The gate receipt must have the ten passing rows in order")
+    if len(runs) != 3:
+        raise ValueError("The gate receipt must list three passing runs")
+    for run in runs:
+        rows = re.findall(r"^\| (\w+) \| [^\n|]+ \| (PASS|RED) \|$",
+                          (GATE.parent / run).read_text(encoding="utf-8"), re.M)
+        if rows != [(name, "PASS") for name, _ in GATE_LABELS]:
+            raise ValueError(f"{run} must have the ten passing rows in order")
     image = layout(5)
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((52, 151, 1868, 999), 12, fill=PANEL, outline=EDGE, width=2)
     label = font("-Bold", 27)
-    for x, word in ((104, "Row"), (252, "Check"), (1560, "Result")):
+    for x, word in ((104, "Row"), (252, "Check"), (1560, "Runs")):
         draw.text((x, 181), word, fill=MINT, font=label)
     for index, (_, check) in enumerate(GATE_LABELS, 1):
         top = 228 + (index - 1) * 72
         draw.line((104, top, 1816, top), fill=EDGE, width=2)
         draw.text((107, top + 17), f"{index:02}", fill=TEXT, font=font("Mono", 30))
         draw.text((252, top + 17), check, fill=TEXT, font=font("", 30))
-        draw.text((1560, top + 17), rows[index - 1][1], fill=MINT, font=label)
+        draw.text((1560, top + 17), "PASS 3 of 3", fill=MINT, font=label)
     path = work / "gate.png"
     image.save(path)
     return [(path, 0)], 9

@@ -5,13 +5,13 @@ One touch of a security key opens a timed service session on QNX 8.0, checked on
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** Keygate registers a FIDO security key in the QNX HID server and exposes it as `/dev/fido/0` through the HID client library. 100000 transactions passed with no framing errors. [Check it](../../evidence/7-H/t7-after.txt)
+**Technological Implementation.** Keygate uses the QNX HID driver kit to register a FIDO security key and expose it at `/dev/fido/0`. The driver assembles key messages across multiple reports. 100000 transactions passed with 0 framing errors. Check it: the [registration module](../../src/devh-link/link_module.c), [device driver](../../src/fido-hid/qnx/fido_hid.c) [packet code](../../src/fido-hid/core/ctaphid.c) and the [load test](../../evidence/7-H/t7-after.txt).
 
-**Design.** Enrol a key once. Each unlock asks for a fresh signed answer, checks touch and saves the new counter before it accepts. In the saved run the stored counter only rose, to 7. [Check it](../../evidence/7-F/t5-after.txt)
+**Design.** Enrol a key once. Each unlock asks for a fresh signed answer, checks touch and saves the new counter before accepting it. A prior answer, a repeated counter and an answer without touch are all refused. In the saved run the stored counter only rose, to 7. Check it: [enrolment and verification](../../src/keygate/keygate.c) and the [local verification results](../../evidence/7-F/t5-after.txt).
 
-**Potential Impact.** A technician proves they hold the enrolled key on the machine itself, so a service tool no longer needs a shared password. A timed session grants the service rights, and 14 audit rows match every attempt. [Check it](../../evidence/7-G/t6-after.txt)
+**Potential Impact.** The user is a field service technician who opens a service mode on a car, a pump or a factory controller. That mode is often guarded by one shared password: CISA advisory ICSA-24-137-06 names "undocumented users and credentials" in an industrial device, and UK law since 29 Apr 2024 says a password must be "unique per product". No one has counted how many service tools share a password, so we give no number. Credential abuse was the first step in 22% of the 12,195 breaches in Verizon's 2025 report. A shared password cannot say who used it, and a root shell stays open until someone closes it. With Keygate each technician holds their own key: from key touch to an open service session took 0.096082 s (median of 20 runs on the QEMU guest, including the host bridge). The end of the session does not depend on a timer thread: the deadline is the timeout of one poll call in a small trusted launcher, the right to set the clock is a QNX security policy type, and the key driver is a user space resource manager in its own process, apart from the verifier. 14 audit rows match every attempt. Check it: the [sources](../../docs/research/IMPACT-SOURCES.md), the [timing runs](../../evidence/7-L/t8-touch-to-session.txt), the [session launcher](../../src/session/launcher.c) and the [session test](../../evidence/7-G/t6-after.txt).
 
-**Innovation & AI Creativity.** The bridge carries the same key reports from a software key or a raw host device, so a judge can try the whole check with no physical key and no root. With no root, all 8 fresh test machines passed. [Check it](../../evidence/gate/gate-2026-12-02-repo-qvm.md)
+**Innovation & AI Creativity.** The bridge carries the same security key reports from a software key or a raw host device. A judge can try the full key check with no physical key. QNX security policy types do the gating: the service tool runs as a non root user, and the launcher starts it under the unlocked type only after the key check, so its right to set the clock comes from the policy and ends with the session. No AI is used: a login check must give the same answer every time for the same key and counter, and a guess has no place in it. All 10 gate rows passed in each of 3 runs on fresh machines, and with no root all 8 fresh test machines passed. Check it: the [bridge](../../host/hidlinkd/main.c), the [software key](../../host/hidlinkd/softkey.py) the [build guide](../../BUILD.md) the [entry gate](../../evidence/gate/gate-3-runs-2026-12-03.md) and the [no root run](../../evidence/gate/gate-2026-12-02-repo-qvm.md).
 
 ## In short
 
@@ -41,7 +41,7 @@ The load check first failed because the stock key signed a reply where the check
 
 A security check is only as strong as its counter. Keygate refuses a repeated counter and keeps the old credential when a write fails part way. [Unlock and refusal checks](../../evidence/7-F/t5-after.txt)
 
-A judge's PC has no root and no service manager. We ran the whole check that way, from an empty folder, and every row passed. [No root run](../../evidence/gate/gate-2026-12-02-repo-qvm.md)
+A judge's PC has no root and no service manager. We ran the whole check that way, from an empty folder, and every row passed. [No root run](../../evidence/gate/gate-2026-12-02-repo-qvm.md) The entry gate then passed all 10 rows in each of 3 runs on fresh machines. [Entry gate](../../evidence/gate/gate-3-runs-2026-12-03.md)
 
 ## What is next
 
