@@ -166,6 +166,14 @@ def ocr(path, mode=11):
     return command("tesseract", path, "stdout", "--psm", str(mode))
 
 
+def ocr_terminal(path, work):
+    """Read the dark terminal panel on its own: next to a light page, a full frame reads badly."""
+    crop = Path(work) / "terminal.png"
+    with Image.open(path) as image:
+        image.crop((50, 167, 964, 944)).save(crop)
+    return ocr(crop)
+
+
 def verify_audit(text, count, label):
     expected = Counter(result for _, result in AUDIT_EVENTS[:count])
     visible = Counter(result.replace(" ", "_") for result in AUDIT_RESULT.findall(text.lower()))
@@ -214,6 +222,8 @@ def check(output):
             for second in range(0, int(duration + 0.999), 2):
                 extract_frame(clip, second, picture)
                 observed = ocr(picture)
+                if index < 4:
+                    observed += "\n" + ocr_terminal(picture, work)
                 require_clear(observed, f"{stem} at {second}s")
                 word_report.append(f"PASS {stem} at {second}s")
                 if index < 5:
@@ -230,6 +240,8 @@ def check(output):
                     if actual.size != SIZE or actual.tobytes() != expected.tobytes():
                         raise ValueError(f"{stem}: still does not match its video frame")
                 observed = ocr(still)
+                if index < 4:
+                    observed += "\n" + ocr_terminal(still, work)
                 require_clear(observed, still.name)
                 if stem == CLIPS[3] and not re.search(r"refused", observed, re.I):
                     raise ValueError(f"{stem}: the still must show a refusal")

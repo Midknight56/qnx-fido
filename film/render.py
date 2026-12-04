@@ -16,11 +16,17 @@ from check import CAPTIONS, CLIPS, FPS, SIZE, caption_file, cast_data, extract_f
 
 ROOT = Path(__file__).resolve().parents[1]
 GATE = ROOT / "evidence/gate/gate-3-runs-2026-12-03.md"
-BG = "#111719"
-PANEL = "#1b2426"
-EDGE = "#3b4b4d"
-TEXT = "#f4f4e9"
-MINT = "#a9ead3"
+BG = "#f4f5f7"
+PANEL = "#ffffff"
+EDGE = "#c5cbd3"
+TEXT = "#1b1f24"
+MUTED = "#4a525c"
+MINT = "#0b7a3e"
+RED = "#c8102e"
+BAND = "#1b1f24"
+BAND_TEXT = "#ffffff"
+TERMINAL = "#0d0f12"
+TERMINAL_TEXT = "#e8ebee"
 FONT = Path("/usr/share/fonts/truetype/dejavu")
 TITLES = ("Unlock service mode", "Run the service action", "Service access expires",
           "Refuse an untrusted answer", "Read the audit log", "Clean boot results, 3 runs")
@@ -48,9 +54,10 @@ def layout(index):
     draw = ImageDraw.Draw(image)
     draw.text((52, 30), "KEYGATE", fill=MINT, font=font("-Bold", 21))
     draw.text((50, 60), TITLES[index], fill=TEXT, font=font("-Bold", 46))
+    draw.rectangle((0, 0, 14, 150), fill=MINT if index != 3 else RED)
     if index < 5:
-        draw.line((52, 970, 1868, 970), fill=EDGE, width=2)
-        draw.text((960, 1022), CAPTIONS[index], fill=TEXT, font=font("", 34), anchor="mm")
+        draw.rectangle((0, 972, SIZE[0], SIZE[1]), fill=BAND)
+        draw.text((960, 1022), CAPTIONS[index], fill=BAND_TEXT, font=font("", 34), anchor="mm")
     return image
 
 
@@ -59,19 +66,20 @@ def browser_panel(image, path, left, width):
         if page.size != (width, 775):
             raise ValueError(f"Expected a {width} by 775 browser frame, received {page.size}")
         image.paste(page, (left, 168))
+        ImageDraw.Draw(image).rectangle((left - 1, 167, left + width, 168 + 775), outline=EDGE, width=1)
 
 
 def terminal_panel(image, lines, cursor):
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((50, 167, 964, 944), 10, fill=PANEL, outline=EDGE, width=2)
+    draw.rectangle((50, 167, 964, 944), fill=TERMINAL, outline=TEXT, width=2)
     mono = font("Mono", 18)
     for row, line in enumerate(lines):
-        draw.text((69, 198 + row * 29), line, fill=TEXT, font=mono)
+        draw.text((69, 198 + row * 29), line, fill=TERMINAL_TEXT, font=mono)
     if cursor:
         row, column = cursor
         x = 69 + mono.getlength(" " * column)
         y = 198 + row * 29
-        draw.rectangle((x, y + 18, x + mono.getlength("M"), y + 20), fill=MINT)
+        draw.rectangle((x, y + 18, x + mono.getlength("M"), y + 20), fill="#4ade80")
 
 
 def live(output, stem, index, work):
@@ -133,10 +141,10 @@ def gate(work):
             raise ValueError(f"{run} must have the ten passing rows in order")
     image = layout(5)
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((52, 151, 1868, 999), 12, fill=PANEL, outline=EDGE, width=2)
+    draw.rectangle((52, 151, 1868, 999), fill=PANEL, outline=EDGE, width=2)
     label = font("-Bold", 27)
     for x, word in ((104, "Row"), (252, "Check"), (1560, "Runs")):
-        draw.text((x, 181), word, fill=MINT, font=label)
+        draw.text((x, 181), word, fill=MUTED, font=label)
     for index, (_, check) in enumerate(GATE_LABELS, 1):
         top = 228 + (index - 1) * 72
         draw.line((104, top, 1816, top), fill=EDGE, width=2)

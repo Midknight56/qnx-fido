@@ -95,8 +95,11 @@ class CheckRefusals(unittest.TestCase):
     def test_refusal_clip_matches_live_audit_updates(self):
         output = Path(__file__).resolve().parents[1] / "evidence/film"
         stem = CLIPS[3]
-        self.assertTrue("Refused: signature" in ocr(output / f"{stem}.png"),
-                        "The refusal still must show Refused: signature")
+        with tempfile.TemporaryDirectory() as work:
+            with Image.open(output / f"{stem}.png") as still:
+                still.crop((50, 167, 964, 944)).save(Path(work) / "still-terminal.png")
+            self.assertTrue("Refused: signature" in ocr(Path(work) / "still-terminal.png"),
+                            "The refusal still must show Refused: signature")
         _, audit, record = source(output, stem)
         updates = frame_data(audit)[-2:]
         with tempfile.TemporaryDirectory() as work:
