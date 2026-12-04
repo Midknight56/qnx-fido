@@ -34,7 +34,7 @@ ROW = re.compile(r"\*\*(.+?)\.\*\* (.+)")
 # AI, model and agent are plain words in the criteria and the text. Vendor names and team roles are not.
 BANNED = re.compile(
     r"\b(?:chatg[p]t|co[d]ex|clau[d]e|gem[i]ni|cop[i]lot|gp[t]|open[a]i|anthrop[i]c|"
-    r"worker|lane|lead|l3-sol-[a-e]|helper|sol)s?\b",
+    r"worker|lane|lead|l3-sol-[a-e]|as[t]ra|sol)s?\b",
     re.IGNORECASE,
 )
 OPENING_BANNED = re.compile(r"\b(?:simulated|samples?|fake|test\s+data)\b", re.IGNORECASE)
